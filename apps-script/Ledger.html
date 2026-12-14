@@ -1,0 +1,229 @@
+<!doctype html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { --red:#8d2938; --red-dark:#671e2b; --cream:#f7f0e5; --paper:#fffcf6; --ink:#332b29; --muted:#827773; --line:#eadfd3; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--cream); font:14px/1.5 Arial,sans-serif; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    header { background:var(--red-dark); color:#fff9f1; padding:17px max(18px,calc((100% - 1120px)/2)); }
+    .brand { display:flex; align-items:center; gap:11px; font:23px Georgia,serif; }
+    .mark { width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:var(--cream);color:var(--red-dark); }
+    .header-note { color:#e4cfc5;font-size:10px;margin:5px 0 0 47px; }
+    main { width:min(1120px,calc(100% - 32px)); margin:24px auto 55px; }
+    .panel { padding:20px; margin-bottom:15px; border:1px solid var(--line); border-radius:9px; background:var(--paper); }
+    h1,h2 { margin:0; font-family:Georgia,serif;font-weight:400; }
+    h1 { font-size:29px; } h2 { font-size:21px; }
+    .muted { color:var(--muted);font-size:11px;margin-top:4px; }
+    .hidden { display:none !important; }
+    .login-wrap { width:min(410px,100%);margin:65px auto; }
+    .field { display:grid;gap:5px;margin:13px 0; }
+    label { color:#655a54;font-size:11px;font-weight:700; }
+    input,select,textarea { width:100%;padding:10px;border:1px solid #ded2c6;border-radius:5px;background:white;color:var(--ink); }
+    input:focus,select:focus,textarea:focus { outline:2px solid #8d293833;border-color:var(--red); }
+    .primary { border:0;border-radius:4px;padding:10px 15px;background:var(--red);color:white;font-weight:700; }
+    .primary:hover { background:var(--red-dark); }
+    .full { width:100%; }
+    .error { min-height:17px;color:#a52a35;font-size:11px; }
+    .stats { display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:15px 0; }
+    .stat { border:1px solid var(--line);background:#fffaf2;padding:13px;border-radius:6px; }
+    .stat span { color:var(--muted);font-size:10px;display:block; }
+    .stat strong { display:block;margin-top:5px;font:21px Georgia,serif; }
+    .toolbar { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px; }
+    .actions { display:flex;gap:8px; }
+    .secondary { border:1px solid var(--line);border-radius:4px;background:white;color:var(--red);padding:9px 12px;font-size:11px;font-weight:700; }
+    .table-wrap { overflow:auto; }
+    table { width:100%;border-collapse:collapse;min-width:770px;text-align:left; }
+    th { padding:9px;color:#746862;background:#f7f0e5;font-size:9px;text-transform:uppercase;letter-spacing:.5px; }
+    td { padding:10px 9px;border-bottom:1px solid #efe7de;font-size:11px;vertical-align:top; }
+    .positive { color:#47754f;font-weight:700; }.negative{color:#a34c43;font-weight:700;}
+    .modal-bg { display:none;position:fixed;inset:0;z-index:4;align-items:center;justify-content:center;padding:15px;background:#1e1512aa; }
+    .modal-bg.open { display:flex; }
+    .modal { width:min(650px,100%);max-height:92vh;overflow:auto;background:var(--paper);padding:20px;border-radius:9px; }
+    .modal-head { display:flex;justify-content:space-between;align-items:center; }
+    .close { border:0;background:none;color:var(--muted);font-size:23px; }
+    .form-grid { display:grid;grid-template-columns:1fr 1fr;gap:0 12px; }
+    .form-grid .wide { grid-column:1/-1; }
+    .toast { position:fixed;right:18px;bottom:18px;padding:12px 15px;background:var(--red-dark);color:white;border-radius:5px;font-size:11px; }
+    @media(max-width:650px) {
+      header { padding:13px 16px; }
+      .stats { grid-template-columns:repeat(2,1fr); }
+      .toolbar { align-items:flex-start;flex-direction:column; }
+      .panel { padding:15px; }
+      .form-grid { grid-template-columns:1fr; }
+      .form-grid .wide { grid-column:auto; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="brand"><span class="mark">M</span><span>MaCar Outfits</span></div><div class="header-note">PRIVATE PARTNER LEDGER · FOR CAROLINE & MAY</div></header>
+  <main>
+    <section id="loginPanel" class="panel login-wrap">
+      <div class="eyebrow">Private access</div><h1>Partner ledger</h1>
+      <p class="muted">Enter the private ledger password shared by Caroline and May. This password is checked on the server and is not stored in this page.</p>
+      <form id="loginForm"><div class="field"><label for="password">Ledger password</label><input id="password" type="password" autocomplete="current-password" required></div><div id="loginError" class="error" role="alert"></div><button class="primary full" type="submit">Unlock ledger</button></form>
+    </section>
+
+    <section id="ledgerPanel" class="hidden">
+      <div class="toolbar"><div><div class="eyebrow">Caroline Atieno & May Maloba</div><h1>Business ledger</h1><div class="muted">Sales, stock, suppliers and expenses · KSh</div></div><div class="actions"><button class="secondary" id="inventoryButton">＋ Add item</button><button class="primary" id="entryButton">＋ Add transaction</button></div></div>
+      <div class="stats">
+        <div class="stat"><span>Sales recorded</span><strong id="salesTotal">KSh 0</strong></div>
+        <div class="stat"><span>Purchases recorded</span><strong id="purchasesTotal">KSh 0</strong></div>
+        <div class="stat"><span>Expenses & fees</span><strong id="expensesTotal">KSh 0</strong></div>
+        <div class="stat"><span>Profit from entered sales</span><strong id="profitTotal">KSh 0</strong></div>
+      </div>
+      <section class="panel"><div class="toolbar"><div><h2>Inventory</h2><div class="muted">Quantities update when you record stock purchases and sales.</div></div></div><div class="table-wrap"><table><thead><tr><th>SKU</th><th>Item</th><th>Category</th><th>Size / colour</th><th>Available</th><th>Selling price</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></section>
+      <section class="panel"><div class="toolbar"><div><h2>Recent transactions</h2><div class="muted">Only entries saved to the shared Google Sheet appear here.</div></div><button class="secondary" id="refreshButton">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Supplier</th><th>Category</th><th>Partner</th><th>Amount</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></section>
+      <div class="muted">Photo amounts are unverified references in the Private Dashboard. They are not included in profit calculations.</div>
+    </section>
+  </main>
+
+  <div class="modal-bg" id="transactionModal">
+    <form class="modal" id="transactionForm">
+      <div class="modal-head"><div><h2>Add transaction</h2><div class="muted">This entry is saved to the shared ledger.</div></div><button type="button" class="close" data-close="transactionModal">×</button></div>
+      <div class="form-grid">
+        <div class="field"><label for="txType">Type</label><select id="txType" required><option>Sale</option><option>Purchase</option><option>Expense</option><option>Transaction fee</option><option>Capital contribution</option></select></div>
+        <div class="field"><label for="txDate">Date</label><input id="txDate" type="date" required></div>
+        <div class="field"><label for="txSku">SKU (sales / purchases)</label><input id="txSku" maxlength="40" placeholder="e.g. DRE-001"></div>
+        <div class="field"><label for="txCategory">Clothing category</label><select id="txCategory"></select></div>
+        <div class="field wide"><label for="txDescription">Description</label><input id="txDescription" maxlength="120" required placeholder="e.g. Floral dress, customer sale"></div>
+        <div class="field"><label for="txSupplier">Supplier</label><input id="txSupplier" maxlength="100" placeholder="Supplier name"></div>
+        <div class="field"><label for="txQuantity">Quantity</label><input id="txQuantity" type="number" min="0" step="1" value="0"></div>
+        <div class="field"><label for="txAmount">Amount (KSh)</label><input id="txAmount" type="number" min="1" step="1" required></div>
+        <div class="field"><label for="txCost">Cost of sold items (KSh)</label><input id="txCost" type="number" min="0" step="1" value="0"></div>
+        <div class="field"><label for="txPartner">Partner</label><select id="txPartner"><option value="">Not applicable</option><option>Caroline Atieno</option><option>May Maloba</option></select></div>
+        <div class="field"><label for="txPayment">Payment method</label><input id="txPayment" placeholder="Cash, M-Pesa, bank"></div>
+        <div class="field"><label for="txReference">Reference</label><input id="txReference" maxlength="100"></div>
+        <div class="field wide"><label for="txNotes">Notes</label><textarea id="txNotes" rows="2"></textarea></div>
+        <div class="field wide"><label for="txRecordedBy">Recorded by</label><select id="txRecordedBy" required><option>Caroline Atieno</option><option>May Maloba</option></select></div>
+      </div>
+      <div class="error" id="formError" role="alert"></div><button class="primary full" type="submit">Save transaction</button>
+    </form>
+  </div>
+
+  <div class="modal-bg" id="inventoryModal">
+    <form class="modal" id="inventoryForm">
+      <div class="modal-head"><div><h2>Add clothing item</h2><div class="muted">Supplier details stay in the private ledger.</div></div><button type="button" class="close" data-close="inventoryModal">×</button></div>
+      <div class="form-grid">
+        <div class="field"><label for="itemSku">SKU</label><input id="itemSku" required maxlength="40" placeholder="e.g. DRE-001"></div>
+        <div class="field"><label for="itemName">Item name</label><input id="itemName" required maxlength="100"></div>
+        <div class="field"><label for="itemCategory">Category</label><select id="itemCategory" required></select></div>
+        <div class="field"><label for="itemSize">Size</label><input id="itemSize" maxlength="30"></div>
+        <div class="field"><label for="itemColour">Colour</label><input id="itemColour" maxlength="40"></div>
+        <div class="field"><label for="itemQty">Opening quantity</label><input id="itemQty" type="number" min="0" step="1" value="0" required></div>
+        <div class="field"><label for="itemPrice">Selling price (KSh)</label><input id="itemPrice" type="number" min="0" step="1" value="0" required></div>
+      </div>
+      <div class="error" id="inventoryError" role="alert"></div><button class="primary full" type="submit">Save item</button>
+    </form>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>
+    const categories = ["Hats", "Dresses", "Blouses", "Jeans", "Mummy jeans", "Children's clothing", "Children's dresses", "Skirts", "Other"];
+    let sessionToken = sessionStorage.getItem("macarLedgerSession") || "";
+    const $ = id => document.getElementById(id);
+    const money = value => "KSh " + Number(value || 0).toLocaleString("en-KE");
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[char]);
+    }
+    function showToast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.remove("hidden");
+      setTimeout(() => $("toast").classList.add("hidden"), 2600);
+    }
+    function populateCategories() {
+      ["txCategory", "itemCategory"].forEach(id => {
+        $(id).innerHTML = `<option value="">Choose category</option>` + categories.map(value => `<option>${escapeHtml(value)}</option>`).join("");
+      });
+    }
+    function callServer(name, ...args) {
+      return new Promise((resolve, reject) => {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(error => reject(new Error(error.message || "Request failed")))[name](...args);
+      });
+    }
+    async function refresh() {
+      try {
+        const data = await callServer("getLedgerData", sessionToken);
+        $("salesTotal").textContent = money(data.totals.sales);
+        $("purchasesTotal").textContent = money(data.totals.purchases);
+        $("expensesTotal").textContent = money(data.totals.expenses);
+        $("profitTotal").textContent = money(data.totals.profit);
+        $("profitTotal").style.color = data.totals.profit < 0 ? "#a34c43" : "#47754f";
+        $("inventoryRows").innerHTML = data.products.length ? data.products.map(item => `<tr><td>${escapeHtml(item.sku)}</td><td>${escapeHtml(item.item)}</td><td>${escapeHtml(item.category)}</td><td>${escapeHtml([item.size,item.colour].filter(Boolean).join(" / ") || "—")}</td><td>${item.available}</td><td>${money(item.price)}</td></tr>`).join("") : `<tr><td colspan="6">No stock items yet. Add an item to start your inventory.</td></tr>`;
+        $("ledgerRows").innerHTML = data.entries.length ? data.entries.map(item => `<tr><td>${escapeHtml(item.date)}</td><td>${escapeHtml(item.type)}</td><td>${escapeHtml(item.description)}</td><td>${escapeHtml(item.supplier || "—")}</td><td>${escapeHtml(item.category || "—")}</td><td>${escapeHtml(item.recordedBy || "—")}</td><td class="${item.type === "Sale" || item.type === "Capital contribution" ? "positive" : "negative"}">${money(item.amount)}</td></tr>`).join("") : `<tr><td colspan="7">No transactions yet. Add your first verified entry.</td></tr>`;
+      } catch (error) {
+        if (error.message.includes("session has expired")) {
+          sessionStorage.removeItem("macarLedgerSession");
+          sessionToken = "";
+          $("ledgerPanel").classList.add("hidden");
+          $("loginPanel").classList.remove("hidden");
+        }
+        showToast(error.message);
+      }
+    }
+    function openModal(id) { $(id).classList.add("open"); }
+    document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => $(button.dataset.close).classList.remove("open")));
+    document.querySelectorAll(".modal-bg").forEach(modal => modal.addEventListener("click", event => { if (event.target === modal) modal.classList.remove("open"); }));
+    $("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("loginError").textContent = "";
+      try {
+        const result = await callServer("loginLedger", $("password").value);
+        sessionToken = result.token;
+        sessionStorage.setItem("macarLedgerSession", sessionToken);
+        $("password").value = "";
+        $("loginPanel").classList.add("hidden");
+        $("ledgerPanel").classList.remove("hidden");
+        await refresh();
+      } catch (error) { $("loginError").textContent = error.message; }
+    });
+    $("entryButton").addEventListener("click", () => { $("transactionForm").reset(); $("txDate").value = new Date().toISOString().slice(0,10); $("formError").textContent = ""; openModal("transactionModal"); });
+    $("inventoryButton").addEventListener("click", () => { $("inventoryForm").reset(); $("inventoryError").textContent = ""; openModal("inventoryModal"); });
+    $("refreshButton").addEventListener("click", refresh);
+    $("transactionForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("formError").textContent = "";
+      const input = {
+        type: $("txType").value, date: $("txDate").value, sku: $("txSku").value.trim(),
+        category: $("txCategory").value, description: $("txDescription").value.trim(),
+        supplier: $("txSupplier").value.trim(), quantity: $("txQuantity").value,
+        amount: $("txAmount").value, cost: $("txCost").value,
+        partner: $("txPartner").value, payment: $("txPayment").value.trim(),
+        reference: $("txReference").value.trim(), notes: $("txNotes").value.trim(),
+        recordedBy: $("txRecordedBy").value
+      };
+      try {
+        await callServer("saveLedgerEntry", sessionToken, input);
+        $("transactionModal").classList.remove("open");
+        showToast("Transaction saved to the shared ledger.");
+        await refresh();
+      } catch (error) { $("formError").textContent = error.message; }
+    });
+    $("inventoryForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("inventoryError").textContent = "";
+      const input = {
+        sku: $("itemSku").value.trim(), item: $("itemName").value.trim(),
+        category: $("itemCategory").value, size: $("itemSize").value.trim(),
+        colour: $("itemColour").value.trim(), openingQty: $("itemQty").value,
+        price: $("itemPrice").value
+      };
+      try {
+        await callServer("saveInventoryItem", sessionToken, input);
+        $("inventoryModal").classList.remove("open");
+        showToast("Item saved to shared inventory.");
+        await refresh();
+      } catch (error) { $("inventoryError").textContent = error.message; }
+    });
+    populateCategories();
+    if (sessionToken) {
+      $("loginPanel").classList.add("hidden");
+      $("ledgerPanel").classList.remove("hidden");
+      refresh();
+    }
+  </script>
+</body>
+</html>
