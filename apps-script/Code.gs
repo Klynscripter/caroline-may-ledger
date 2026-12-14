@@ -25,6 +25,7 @@ const MACAR = {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu("MaCar Outfits")
+    .addItem("Set authorized partner accounts", "setPartnerAccounts_")
     .addItem("Set / change ledger password", "setLedgerPassword_")
     .addItem("Set up / refresh workbook", "setupMaCarOutfits_")
     .addToUi();
@@ -46,28 +47,46 @@ function setupMaCarOutfits_() {
   seedNotebookEntries_(ledger);
   setupDashboard_(dashboard);
   setupPhotoNotes_(notes);
-  setupGuide_(guide, ss.getUrl());
+  setupGuide_(guide);
   styleSheets_([inventory, ledger, dashboard, notes, guide]);
 
   const sample = ss.getSheetByName("Sheet1");
   if (sample && sample.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(sample);
   ss.setActiveSheet(dashboard);
   SpreadsheetApp.getUi().alert(
-    "Workbook ready. Share the spreadsheet privately with Caroline and May. Publish only Inventory for the public website."
+    "Workbook ready. Share it privately with the two partners. Set the authorized accounts and password before deploying the portal."
   );
+}
+
+function setPartnerAccounts_() {
+  const ui = SpreadsheetApp.getUi();
+  const response = ui.prompt(
+    "Authorize the two partner accounts",
+    "Enter Caroline Atieno's and May Maloba's Google account email addresses, separated by a comma. Only those accounts can open the private ledger. The allow-list is stored in private Apps Script properties.",
+    ui.ButtonSet.OK_CANCEL
+  );
+  if (response.getSelectedButton() !== ui.Button.OK) return;
+  const emails = response.getResponseText().split(",").map(value => value.trim().toLowerCase());
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (emails.length !== 2 || emails[0] === emails[1] || emails.some(email => !validEmail.test(email))) {
+    ui.alert("Enter two different, valid Google account email addresses. No access settings were changed.");
+    return;
+  }
+  PropertiesService.getScriptProperties().setProperty("MACAR_ALLOWED_USERS", emails.join(","));
+  ui.alert("The private ledger is now restricted to the two authorized Google accounts.");
 }
 
 function setLedgerPassword_() {
   const ui = SpreadsheetApp.getUi();
   const response = ui.prompt(
     "Set a private ledger password",
-    "Choose a unique password with at least 14 characters. It is saved in this spreadsheet's private Apps Script settings, not in the website or source code.",
+    "Enter the agreed private ledger password (at least 10 characters). It is saved in this spreadsheet's private Apps Script settings, not in the website or source code.",
     ui.ButtonSet.OK_CANCEL
   );
   if (response.getSelectedButton() !== ui.Button.OK) return;
   const password = response.getResponseText();
-  if (password.length < 14) {
-    ui.alert("Use a unique password with at least 14 characters. Nothing was saved.");
+  if (password.length < 10) {
+    ui.alert("Use a password with at least 10 characters. Nothing was saved.");
     return;
   }
   PropertiesService.getScriptProperties().setProperty("MACAR_LEDGER_PASSWORD_SHA256", sha256_(password));
@@ -75,6 +94,14 @@ function setLedgerPassword_() {
 }
 
 function doGet() {
+  if (!isAllowedPartner_()) {
+    return HtmlService.createHtmlOutput(
+      "<!doctype html><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><p>This private ledger is available only to its two authorized Google accounts. Sign in with an approved account and reload.</p>"
+    )
+      .setTitle("MaCar Outfits · Access restricted")
+      .addMetaTag("robots", "noindex,nofollow")
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
   return HtmlService.createHtmlOutputFromFile("Ledger")
     .setTitle("MaCar Outfits · Partner ledger")
     .addMetaTag("viewport", "width=device-width, initial-scale=1")
@@ -83,6 +110,7 @@ function doGet() {
 }
 
 function loginLedger(password) {
+  requireAllowedPartner_();
   const savedHash = PropertiesService.getScriptProperties().getProperty("MACAR_LEDGER_PASSWORD_SHA256");
   if (!savedHash) throw new Error("The ledger password has not been set. Run MaCar Outfits → Set / change ledger password in the spreadsheet.");
   if (typeof password !== "string" || !constantTimeEqual_(sha256_(password), savedHash)) {
@@ -131,6 +159,7 @@ function getLedgerData(token) {
     return sum;
   }, { sales: 0, costOfSales: 0, purchases: 0, expenses: 0, fees: 0, contributions: 0 });
   totals.profit = totals.sales - totals.costOfSales - totals.expenses - totals.fees;
+  const notebookFigures = getNotebookFigures_(entries);
   const products = inventory.getLastRow() < 2 ? [] : inventory.getRange(2, 1, inventory.getLastRow() - 1, MACAR.inventoryHeaders.length).getValues()
     .filter(row => row[0] && row[1])
     .map(row => ({
@@ -140,7 +169,7 @@ function getLedgerData(token) {
       purchased: Number(row[7]) || 0, sold: Number(row[8]) || 0,
       available: Number(row[9]) || 0
     }));
-  return { entries: entries.slice(0, 100), totals: totals, products: products, spreadsheetUrl: ss.getUrl() };
+  return { entries: entries.slice(0, 100), totals: totals, products: products, notebookFigures: notebookFigures };
 }
 
 function saveLedgerEntry(token, input) {
@@ -345,18 +374,18 @@ function setupPhotoNotes_(sheet) {
   sheet.getRange(1, 1, rows.length, 3).setWrap(true);
 }
 
-function setupGuide_(sheet, url) {
+function setupGuide_(sheet) {
   const rows = [
     ["Step", "Instructions"],
-    ["Share privately", "Use Share to add Caroline and May by email as Editors. Keep the spreadsheet private."],
-    ["Set password", "Use the MaCar Outfits menu → Set / change ledger password. Choose a unique password of at least 14 characters and share it with Caroline and May privately."],
-    ["Deploy ledger", "Deploy → New deployment → Web app. Execute as you (the sheet owner); set access to Anyone. Copy the web app URL into website config.js as ledgerUrl; it will then appear inside the public interface."],
-    ["Enter records", "The embedded partner ledger saves sales, stock purchases, expenses, fees and partner contributions directly into this Ledger tab. Supplier and clothing category are captured on every transaction."],
+    ["Share privately", "Share the spreadsheet only with the two partner Google accounts as Editors. Do not publish the finance tabs."],
+    ["Restrict portal", "Use MaCar Outfits → Set authorized partner accounts and enter the two partner Google account emails. The allow-list is stored privately in Apps Script properties."],
+    ["Set password", "Use MaCar Outfits → Set / change ledger password. Choose a unique password of at least 14 characters and share it privately with the partners."],
+    ["Deploy ledger", "Deploy → New deployment → Web app. Set Execute as: User accessing the web app; set access to Anyone with Google account. The code then permits only the two allow-listed accounts. Copy the web app URL into website config.js as ledgerUrl."],
+    ["Enter records", "The private portal saves sales, stock purchases, expenses, fees and partner contributions to the background workbook. The website and portal never link to or display the Sheet."],
     ["Update stock", "In the ledger's Inventory tab add each item, SKU, category, starting quantity and selling price. Purchases and sales update stock automatically."],
     ["Publish public availability", "File → Share → Publish to web. Select only Inventory and CSV. Never publish the whole spreadsheet or Private Dashboard."],
-    ["Connect the public catalogue", "Set inventoryCsvUrl in the website config.js to the published Inventory CSV URL. Set ledgerUrl to the Apps Script web app URL."],
-    ["Spreadsheet URL", url],
-    ["Photo figures", "Readable notebook amounts are preloaded into Ledger with Entry Status = Review. They appear in the partner ledger but are excluded from stock and financial totals until checked."]
+    ["Connect the public catalogue", "Set inventoryCsvUrl in website config.js to the published Inventory CSV URL. Set ledgerUrl to the Apps Script web app URL."],
+    ["Notebook figures", "Readable notebook amounts are preloaded into the private portal as Review references. Ambiguous opening figures, transfer fees and stock tallies are shown separately and excluded from verified totals."]
   ];
   sheet.getRange(1, 1, rows.length, 2).setValues(rows);
   sheet.setColumnWidth(1, 240);
@@ -398,10 +427,43 @@ function constantTimeEqual_(left, right) {
 }
 
 function requireSession_(token) {
+  requireAllowedPartner_();
   if (typeof token !== "string" || token.length < 30 ||
       CacheService.getScriptCache().get("ledger-session-" + sha256_(token)) !== "ok") {
     throw new Error("Your ledger session has expired. Enter the password again.");
   }
+}
+
+function isAllowedPartner_() {
+  const email = Session.getActiveUser().getEmail().trim().toLowerCase();
+  const allowedEmails = (PropertiesService.getScriptProperties().getProperty("MACAR_ALLOWED_USERS") || "")
+    .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+  return Boolean(email) && allowedEmails.includes(email);
+}
+
+function requireAllowedPartner_() {
+  if (!isAllowedPartner_()) {
+    throw new Error("Access denied. Sign in with one of the two authorized partner Google accounts.");
+  }
+}
+
+function getNotebookFigures_(entries) {
+  const notes = entries.filter(item => item.source.startsWith("Photo"));
+  const amountFor = text => Number(notes.find(item => item.description.includes(text))?.amount || 0);
+  const sum = (predicate, field) => notes.reduce((total, item) => total + (predicate(item) ? item[field] : 0), 0);
+  const transferOrWithdrawal = item => /^(transfer|withdrawal|loader payment|taxi payment)/i.test(item.description);
+  return {
+    openingCapital: amountFor("Opening funds received from May"),
+    mpesaAtStart: amountFor("M-Pesa amount noted at the start"),
+    cashAtHand: amountFor("Cash at hand noted"),
+    openingSummary: amountFor("Opening amount arithmetic"),
+    knownOutflows: sum(transferOrWithdrawal, "amount"),
+    travelAndMeals: sum(item => /taxi fare|lunch|transport cost/i.test(item.description), "amount"),
+    individualFees: sum(transferOrWithdrawal, "fee"),
+    physicalTally: amountFor("Physical stock/home tally"),
+    feeSummary: sum(item => item.description.includes("Transaction fee total"), "fee"),
+    reviewCount: notes.filter(item => item.status === "Review").length
+  };
 }
 
 function getWorkbook_() {
