@@ -54,26 +54,26 @@ function setupMaCarOutfits_() {
   if (sample && sample.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(sample);
   ss.setActiveSheet(dashboard);
   SpreadsheetApp.getUi().alert(
-    "Workbook ready. Share it privately with the two partners. Set the authorized accounts and password before deploying the portal."
+    "Workbook ready. The notebook figures were loaded as Review entries. Share the Sheet only with the three authorized accounts, then set the allow-list and password before deploying the portal."
   );
 }
 
 function setPartnerAccounts_() {
   const ui = SpreadsheetApp.getUi();
   const response = ui.prompt(
-    "Authorize the two partner accounts",
-    "Enter Caroline Atieno's and May Maloba's Google account email addresses, separated by a comma. Only those accounts can open the private ledger. The allow-list is stored in private Apps Script properties.",
+    "Authorize the three partner accounts",
+    "Enter the three Google account email addresses for you, Caroline Atieno and May Maloba, separated by commas. Only these accounts can open the private ledger. The allow-list is stored in private Apps Script properties.",
     ui.ButtonSet.OK_CANCEL
   );
   if (response.getSelectedButton() !== ui.Button.OK) return;
   const emails = response.getResponseText().split(",").map(value => value.trim().toLowerCase());
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (emails.length !== 2 || emails[0] === emails[1] || emails.some(email => !validEmail.test(email))) {
-    ui.alert("Enter two different, valid Google account email addresses. No access settings were changed.");
+  if (emails.length !== 3 || new Set(emails).size !== 3 || emails.some(email => !validEmail.test(email))) {
+    ui.alert("Enter three different, valid Google account email addresses. No access settings were changed.");
     return;
   }
   PropertiesService.getScriptProperties().setProperty("MACAR_ALLOWED_USERS", emails.join(","));
-  ui.alert("The private ledger is now restricted to the two authorized Google accounts.");
+  ui.alert("The private ledger is now restricted to the three authorized Google accounts.");
 }
 
 function setLedgerPassword_() {
@@ -90,13 +90,13 @@ function setLedgerPassword_() {
     return;
   }
   PropertiesService.getScriptProperties().setProperty("MACAR_LEDGER_PASSWORD_SHA256", sha256_(password));
-  ui.alert("Ledger password saved privately. Share it only with Caroline and May.");
+  ui.alert("Ledger password saved privately. Share it only with the three authorized partners.");
 }
 
 function doGet() {
   if (!isAllowedPartner_()) {
     return HtmlService.createHtmlOutput(
-      "<!doctype html><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><p>This private ledger is available only to its two authorized Google accounts. Sign in with an approved account and reload.</p>"
+      "<!doctype html><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Page unavailable</title><p>This page is unavailable.</p>"
     )
       .setTitle("MaCar Outfits · Access restricted")
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -375,14 +375,14 @@ function setupPhotoNotes_(sheet) {
 function setupGuide_(sheet) {
   const rows = [
     ["Step", "Instructions"],
-    ["Share privately", "Share the spreadsheet only with the two partner Google accounts as Editors. Do not publish the finance tabs."],
-    ["Restrict portal", "Use MaCar Outfits → Set authorized partner accounts and enter the two partner Google account emails. The allow-list is stored privately in Apps Script properties."],
-    ["Set password", "Use MaCar Outfits → Set / change ledger password. Choose a unique password of at least 14 characters and share it privately with the partners."],
-    ["Deploy ledger", "Deploy → New deployment → Web app. Set Execute as: User accessing the web app; set access to Anyone with Google account. The code then permits only the two allow-listed accounts. Copy the web app URL into website config.js as ledgerUrl."],
-    ["Enter records", "The private portal saves sales, stock purchases, expenses, fees and partner contributions to the background workbook. The website and portal never link to or display the Sheet."],
+    ["Share privately", "Share the spreadsheet only with the three authorized Google accounts as Editors. Do not publish the finance tabs."],
+    ["Restrict portal", "Use MaCar Outfits → Set authorized partner accounts and enter the three Google account emails for the owners. The allow-list is stored privately in Apps Script properties."],
+    ["Set password", "Use MaCar Outfits → Set / change ledger password. Choose a unique password of at least 10 characters and share it privately with the three partners."],
+    ["Deploy ledger", "Deploy → New deployment → Web app. Set Execute as: User accessing the web app; set access to Anyone with Google account. The code then permits only the three allow-listed accounts. Share the web app URL privately with those three people; do not put it on the public website."],
+    ["Enter records", "The private portal saves sales, stock purchases, expenses, fees and partner contributions to the workbook. The public website does not display or link to the portal or Sheet."],
     ["Update stock", "In the ledger's Inventory tab add each item, SKU, category, starting quantity and selling price. Purchases and sales update stock automatically."],
     ["Publish public availability", "File → Share → Publish to web. Select only Inventory and CSV. Never publish the whole spreadsheet or Private Dashboard."],
-    ["Connect the public catalogue", "Set inventoryCsvUrl in website config.js to the published Inventory CSV URL. Set ledgerUrl to the Apps Script web app URL."],
+    ["Connect the public catalogue", "Set inventoryCsvUrl in website config.js to the published Inventory CSV URL. Keep the private portal URL out of the public website."],
     ["Notebook figures", "Readable notebook amounts are preloaded into the private portal as Review references. Ambiguous opening figures, transfer fees and stock tallies are shown separately and excluded from verified totals."]
   ];
   sheet.getRange(1, 1, rows.length, 2).setValues(rows);

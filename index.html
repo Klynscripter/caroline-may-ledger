@@ -105,14 +105,6 @@
     .story-copy h2 { max-width: 380px; font-size: 39px; }
     .story-copy p { max-width: 390px; color: #746760; font-size: 12px; line-height: 1.9; }
     .story-copy a { width: fit-content; margin-top: 10px; color: var(--red); font-size: 11px; font-weight: 700; text-decoration: none; }
-    .ledger-section { padding-top: 56px; padding-bottom: 65px; }
-    .ledger-box { border: 1px solid var(--line); background: var(--cream); padding: 18px; }
-    .ledger-note { max-width: 720px; margin: 0 0 15px; color: var(--muted); font-size: 12px; }
-    .ledger-fallback { padding: 22px; background: var(--paper); border: 1px dashed #ddcfc0; }
-    .ledger-fallback p { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
-    .portal-link { display:inline-flex; margin-top:12px; color:var(--red);font-size:11px;font-weight:700;text-decoration:none; }
-    .ledger-frame { display: block; width: 100%; height: 980px; border: 1px solid var(--line); background: var(--paper); }
-    .ledger-frame[hidden] { display: none; }
     footer { padding: 34px 20px; background: #382727; color: #e8dcd1; text-align: center; font-size: 10px; }
     footer strong { font: 19px var(--serif); }
     footer p { margin: 7px 0 0; color: #c9b9ad; }
@@ -151,8 +143,6 @@
       .story-image { min-height: 250px; }
       .story-copy { padding: 35px 22px 40px; }
       .story-copy h2 { font-size: 33px; }
-      .ledger-box { padding: 10px; }
-      .ledger-frame { height: 1100px; }
     }
     @media (max-width: 380px) {
       .nav-links a:nth-child(2) { display: none; }
@@ -171,7 +161,6 @@
       <div class="nav-links">
         <a href="#collection">Collection</a>
         <a href="#story">Our story</a>
-        <a class="partner-link" id="partnerLink" href="#partner-ledger">Partner ledger ↓</a>
       </div>
     </nav>
   </header>
@@ -220,19 +209,6 @@
       </div>
     </section>
 
-    <section class="section ledger-section" id="partner-ledger">
-      <div class="section-head">
-        <div><div class="eyebrow">Private workspace</div><h2>Partner ledger</h2><p class="section-copy">A shared place to track clothing, sales and business finances.</p></div>
-      </div>
-      <div class="ledger-box">
-        <p class="ledger-note">Sign in with an authorized partner account to access the private ledger. Entries are saved in the background; the finance workbook is not displayed in this interface.</p>
-        <div class="ledger-fallback" id="ledgerFallback">
-          <p>The private partner portal is being connected. The finance workbook will remain behind the scenes.</p>
-        </div>
-        <iframe class="ledger-frame" id="ledgerFrame" title="MaCar Outfits password-protected partner ledger" loading="lazy" referrerpolicy="no-referrer" hidden></iframe>
-        <a class="portal-link hidden" id="openLedgerLink" href="#" target="_blank" rel="noopener noreferrer">Open the secure partner portal in a new tab ↗</a>
-      </div>
-    </section>
   </main>
 
   <footer id="contact"><strong>MaCar Outfits</strong><p>Caroline Atieno & May Maloba · Busia, Kenya</p><p><a id="phoneLink" href="tel:+254708865996">+254 708 865 996</a> · <a id="deliveryLink" href="#" target="_blank" rel="noopener noreferrer">Ask about orders & delivery on WhatsApp</a></p></footer>
@@ -359,21 +335,14 @@
           console.error("Could not load MaCar Outfits inventory.", error);
         }
       }
-      function setupPartnerLinks() {
-        $("ledgerFrame").hidden = !config.ledgerUrl;
-        $("ledgerFallback").classList.toggle("hidden", Boolean(config.ledgerUrl));
-        $("openLedgerLink").classList.toggle("hidden", !config.ledgerUrl);
-        if (config.ledgerUrl) {
-          $("ledgerFrame").src = config.ledgerUrl;
-          $("openLedgerLink").href = config.ledgerUrl;
-        }
+      function setupContactLinks() {
         const phone = String(config.businessPhone || "+254708865996").replace(/\D/g, "");
         $("phoneLink").href = `tel:+${phone}`;
         $("phoneLink").textContent = config.businessPhone || "+254 708 865 996";
         $("deliveryLink").href = `https://wa.me/${phone}?text=${encodeURIComponent("Hi MaCar Outfits, I'd like to ask about clothing orders and delivery in Busia.")}`;
       }
       renderFilters();
-      setupPartnerLinks();
+      setupContactLinks();
       loadInventory();
     })();
   </script>
