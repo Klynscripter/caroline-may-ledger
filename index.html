@@ -7,7 +7,6 @@
   <meta name="description" content="Discover the latest pieces from MaCar Outfits.">
   <link rel="icon" href="data:,">
   <title>MaCar Outfits — Wear your story</title>
-  <link rel="preconnect" href="https://images.unsplash.com">
   <style>
     :root {
       --red: #8d2938;
@@ -34,12 +33,14 @@
     .brand-name span { color: var(--red); }
     .nav-links { display: flex; align-items: center; gap: 27px; }
     .nav-links a { color: #5e5551; text-decoration: none; font-size: 12px; }
+    .nav-links a.partner-link { color: white; }
     .nav-links a:hover { color: var(--red); }
     .partner-link, .button-red { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 4px; background: var(--red); color: white; text-decoration: none; padding: 11px 16px; font-size: 11px; font-weight: 650; letter-spacing: .15px; }
     .partner-link:hover, .button-red:hover { background: var(--red-dark); }
-    .hero { position: relative; min-height: 520px; isolation: isolate; display: grid; align-items: center; overflow: hidden; background: #e4d7c8; }
-    .hero::before { content: ""; position: absolute; z-index: -2; inset: 0; background: url("https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=2000&q=85") center 44% / cover; }
-    .hero::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, rgb(41 24 22 / 71%) 0%, rgb(54 31 29 / 54%) 43%, rgb(54 31 29 / 8%) 100%); }
+    .hero { position: relative; min-height: 520px; isolation: isolate; display: grid; align-items: center; overflow: hidden; background: #702130; }
+    .hero::before { content: ""; position: absolute; z-index: -2; inset: 0; opacity: .16; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cpath d='M38 5 45 26 67 19 50 38 67 57 45 50 38 71 31 50 9 57 26 38 9 19 31 26Z' fill='none' stroke='%23f7f0e5' stroke-width='2'/%3E%3Ccircle cx='38' cy='38' r='5' fill='%23f7f0e5'/%3E%3C/svg%3E"); background-size: 76px 76px; }
+    .hero-art { position: absolute; z-index: -1; right: 5%; bottom: 0; width: min(440px, 42vw); height: 96%; opacity: .94; }
+    .hero-art svg { width: 100%; height: 100%; }
     .hero-content { width: min(1200px, calc(100% - 44px)); margin: 0 auto; padding: 70px 0; color: white; }
     .hero-kicker { color: #f1d8c6; font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
     h1 { max-width: 520px; margin: 17px 0 15px; font: 400 clamp(44px, 6vw, 72px)/1.01 var(--serif); letter-spacing: -1.5px; }
@@ -70,8 +71,8 @@
     .stock-stat strong { display: block; margin-top: 4px; color: var(--red-dark); font: 24px var(--serif); }
     .product { overflow: hidden; border: 1px solid #eee4da; background: white; }
     .product-image { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #e8dfd3; }
-    .product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
-    .product:hover .product-image img { transform: scale(1.035); }
+    .product-image svg { width: 100%; height: 100%; display: block; transition: transform .4s ease; }
+    .product:hover .product-image svg { transform: scale(1.035); }
     .stock-pill { position: absolute; left: 10px; top: 10px; padding: 5px 8px; background: rgb(255 252 246 / 92%); color: var(--red-dark); font-size: 9px; }
     .product-info { padding: 12px 12px 14px; }
     .product-category { color: var(--red); font-size: 9px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
@@ -82,7 +83,8 @@
     .empty-state strong { display: block; font: 24px var(--serif); }
     .empty-state span { display: block; margin-top: 7px; color: var(--muted); font-size: 12px; }
     .story { display: grid; grid-template-columns: 1fr 1fr; min-height: 350px; background: var(--cream); }
-    .story-image { min-height: 300px; background: url("https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=1100&q=85") center 44% / cover; }
+    .story-image { min-height: 300px; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #f6e8d1, transparent 53%), repeating-linear-gradient(45deg, #7d2838 0 18px, #742536 18px 36px, #6c2231 36px 54px); }
+    .story-image svg { width: min(78%, 360px); height: 260px; filter: drop-shadow(0 18px 14px rgb(34 19 18 / 20%)); }
     .story-copy { display: flex; flex-direction: column; justify-content: center; padding: 48px clamp(25px, 6vw, 85px); }
     .story-copy h2 { max-width: 380px; font-size: 39px; }
     .story-copy p { max-width: 390px; color: #746760; font-size: 12px; line-height: 1.9; }
@@ -95,7 +97,7 @@
     @media (max-width: 850px) {
       .products { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hero { min-height: 470px; }
-      .hero::after { background: linear-gradient(90deg, rgb(41 24 22 / 73%), rgb(54 31 29 / 36%)); }
+      .hero-art { right: -3%; width: min(390px, 48vw); opacity: .76; }
       .section { padding: 53px 0; }
     }
     @media (max-width: 600px) {
@@ -108,7 +110,7 @@
       .nav-links .partner-link { padding: 9px; font-size: 9px; }
       .hero-content, .section { width: calc(100% - 30px); }
       .hero { min-height: 475px; }
-      .hero::before { background-position: 58% center; }
+      .hero-art { right: -17%; width: 76vw; height: 83%; opacity: .32; }
       .hero-content { padding: 55px 0; }
       .intro-item { padding: 15px 6px; }
       .intro-item strong { font-size: 14px; }
@@ -149,11 +151,32 @@
   <main>
     <section class="hero">
       <div class="hero-content">
-        <div class="hero-kicker">Thoughtful finds · Everyday confidence</div>
+        <div class="hero-kicker">Busia, Kenya · Style made personal</div>
         <h1>Wear your<br>own story.</h1>
-        <p class="hero-copy">Pieces that feel like you. Discover dresses, denim, and lovely little details, chosen with care by Caroline and May.</p>
+        <p class="hero-copy">Clothing for the way you choose to show up. Rooted in Busia and inspired by the many tastes, colours and traditions that make personal style yours.</p>
         <a class="button-red" href="#collection">Explore the collection <span>→</span></a>
-        <div class="hero-note">A shared little dream, dressed beautifully.</div>
+        <div class="hero-note">A shared Busia business by Caroline & May.</div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 420 500" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="hero-textile" width="48" height="48" patternUnits="userSpaceOnUse">
+              <rect width="48" height="48" fill="#ead8b8"/>
+              <path d="M24 3 29 17 44 12 33 24 44 36 29 31 24 45 19 31 4 36 15 24 4 12 19 17Z" fill="none" stroke="#8d2938" stroke-width="2"/>
+              <circle cx="24" cy="24" r="3" fill="#b7803c"/>
+            </pattern>
+            <linearGradient id="hero-cloth" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#a63b48"/><stop offset="1" stop-color="#641e30"/>
+            </linearGradient>
+          </defs>
+          <path d="M205 40c0-18 25-18 25-3 0 10-12 13-12 25" fill="none" stroke="#ead8b8" stroke-width="5" stroke-linecap="round"/>
+          <path d="M218 63 58 154M218 63l160 91" fill="none" stroke="#ead8b8" stroke-width="5" stroke-linecap="round"/>
+          <path d="M116 142 184 118l34 25 34-25 69 24-37 77-31-13 9 44H141l9-44-31 13-37-77Z" fill="url(#hero-cloth)" stroke="#f4e5cf" stroke-width="3"/>
+          <path d="m184 118 34 25-19 38-25-47m78-16-34 25 19 38 25-47" fill="#f3e7d4" stroke="#8d2938" stroke-width="3"/>
+          <path d="M146 245h145l72 224H75l71-224Z" fill="url(#hero-textile)" stroke="#f4e5cf" stroke-width="4"/>
+          <path d="M146 245h145M105 377h227M89 426h259" fill="none" stroke="#8d2938" stroke-width="5" opacity=".8"/>
+          <path d="M166 245 144 469m122-224 24 224" fill="none" stroke="#fff4e1" stroke-width="3" opacity=".7"/>
+        </svg>
       </div>
     </section>
 
@@ -178,11 +201,20 @@
     </section>
 
     <section class="story" id="story">
-      <div class="story-image" role="img" aria-label="A thoughtfully styled outfit"></div>
+      <div class="story-image" role="img" aria-label="Illustration of a colourful outfit made with patterned fabric">
+        <svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><pattern id="story-print" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#e6cfa9"/><path d="M17 3 21 12 31 9 24 17 31 25 21 22 17 31 13 22 3 25 10 17 3 9 13 12Z" fill="none" stroke="#8d2938" stroke-width="1.5"/></pattern></defs>
+          <path d="M170 20c0-12 17-12 17-2 0 6-8 9-8 16" fill="none" stroke="#f5e5ce" stroke-width="4" stroke-linecap="round"/>
+          <path d="m179 34-99 54m99-54 101 54" fill="none" stroke="#f5e5ce" stroke-width="4" stroke-linecap="round"/>
+          <path d="m126 73 37-15 17 17 17-17 39 15-21 45 44 114H98l44-114-16-45Z" fill="url(#story-print)" stroke="#f9eddb" stroke-width="3"/>
+          <path d="m163 58 17 17-12 21-15-30m44-8-17 17 12 21 15-30" fill="#8d2938" stroke="#f9eddb" stroke-width="2"/>
+          <path d="M137 118h84M112 175h134" fill="none" stroke="#8d2938" stroke-width="3" opacity=".8"/>
+        </svg>
+      </div>
       <div class="story-copy">
-        <div class="eyebrow">Two partners, one big dream</div>
-        <h2>Good style feels even better when it is shared.</h2>
-        <p>MaCar Outfits is a clothing business built together by Caroline Atieno and May Maloba. Every piece, every sale, and every new step forward is part of their story.</p>
+        <div class="eyebrow">Busia roots · Individual style</div>
+        <h2>Wear what feels like you.</h2>
+        <p>MaCar Outfits is a clothing business built by Caroline Atieno and May Maloba in Busia, Kenya. We celebrate the colours, cultures and personal choices that make everyone's way of dressing their own.</p>
         <a href="#collection">See what is available →</a>
       </div>
     </section>
@@ -197,12 +229,15 @@
         "All pieces", "Hats", "Dresses", "Blouses", "Jeans", "Mummy jeans",
         "Children's clothing", "Children's dresses", "Skirts"
       ];
-      const inspirations = [
-        { category: "Dresses", name: "The Garden Midi", image: "https://images.unsplash.com/photo-1495385794356-15371f348c31?auto=format&fit=crop&w=800&q=80" },
-        { category: "Blouses", name: "The Everyday Blouse", image: "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=800&q=80" },
-        { category: "Jeans", name: "Easy Day Denim", image: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=800&q=80" },
-        { category: "Skirts", name: "The Sunday Skirt", image: "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=800&q=80" }
-      ];
+      const garmentShapes = {
+        dress: "M105 88 145 65l35 25 35-25 40 23-22 60 17 18-21 165H83L62 166l20-18Z",
+        blouse: "M96 112 139 73l41 19 41-19 43 39-31 48-23-15v57H95v-57l-22 15Z",
+        jeans: "M107 74h146l-13 111-15 148h-67l-5-111-6 111H81l-14-148Z",
+        skirt: "M123 80h114l43 246H80Z",
+        hat: "M77 186c8-54 37-93 103-103 61 10 89 50 103 103l-55 16-23-43-25 47-26-47-25 43Z",
+        children: "M112 89 147 68l33 20 33-20 36 22-18 52-22-12 15 174H56l15-174-23 12-18-52Z",
+        coat: "M118 70h124l24 248H94Z"
+      };
       let items = [];
       let selectedCategory = "All pieces";
       const config = window.MACAR_CONFIG || {};
@@ -243,9 +278,19 @@
           renderProducts();
         }));
       }
-      function imageFor(category) {
-        const inspiration = inspirations.find(item => item.category.toLowerCase() === category.toLowerCase());
-        return inspiration ? inspiration.image : inspirations[0].image;
+      function garmentArtwork(category) {
+        const value = category.toLowerCase();
+        const shape = value.includes("jean") ? garmentShapes.jeans
+          : value.includes("hat") ? garmentShapes.hat
+          : value.includes("blouse") ? garmentShapes.blouse
+          : value.includes("skirt") ? garmentShapes.skirt
+          : value.includes("children") ? garmentShapes.children
+          : value.includes("coat") ? garmentShapes.coat
+          : garmentShapes.dress;
+        const patternId = `textile-${value.replace(/[^a-z0-9]+/g, "-") || "piece"}`;
+        const textile = value.includes("jean") ? "#364b65" : value.includes("blouse") ? "#9a3444" : "#dfc89f";
+        const motif = value.includes("jean") ? "#e5d8c6" : "#8d2938";
+        return `<svg viewBox="0 0 360 390" role="img" aria-label="${escapeHtml(category)} garment illustration" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="${patternId}" width="38" height="38" patternUnits="userSpaceOnUse"><rect width="38" height="38" fill="${textile}"/><path d="M19 3 23 14 35 10 26 19 35 28 23 24 19 35 15 24 3 28 12 19 3 10 15 14Z" fill="none" stroke="${motif}" stroke-width="1.7"/><circle cx="19" cy="19" r="2" fill="#b47e3d"/></pattern><linearGradient id="cloth-bg-${patternId}" x2="1" y2="1"><stop stop-color="#f4ead9"/><stop offset="1" stop-color="#e7d7c5"/></linearGradient></defs><rect width="360" height="390" fill="url(#cloth-bg-${patternId})"/><circle cx="48" cy="52" r="25" fill="#8d2938" opacity=".09"/><circle cx="310" cy="330" r="46" fill="#b47e3d" opacity=".11"/><path d="${shape}" transform="translate(20 9)" fill="url(#${patternId})" stroke="#fff7eb" stroke-width="5" stroke-linejoin="round"/><path d="M157 83 180 104l23-21m-47 78h48" fill="none" stroke="#fff6e8" stroke-width="3" opacity=".88"/></svg>`;
       }
       function renderProducts() {
         const filtered = selectedCategory === "All pieces" ? items : items.filter(item => item.category.toLowerCase() === selectedCategory.toLowerCase());
@@ -257,10 +302,9 @@
           return;
         }
         $("products").innerHTML = filtered.map(item => {
-          const image = item.image || imageFor(item.category);
           const details = [item.size && `Size ${escapeHtml(item.size)}`, item.colour && escapeHtml(item.colour)].filter(Boolean).join(" · ");
           const price = item.price ? `KSh ${Number(item.price).toLocaleString("en-KE")}` : "Ask for price";
-          return `<article class="product"><div class="product-image"><img src="${escapeHtml(image)}" alt="${escapeHtml(item.name)}" loading="lazy"><span class="stock-pill">${escapeHtml(item.quantity)} available</span></div><div class="product-info"><div class="product-category">${escapeHtml(item.category)}</div><div class="product-name">${escapeHtml(item.name)}</div><div class="product-details"><span>${details || "Selected with care"}</span><span class="product-price">${price}</span></div></div></article>`;
+          return `<article class="product"><div class="product-image">${garmentArtwork(item.category)}<span class="stock-pill">${escapeHtml(item.quantity)} available</span></div><div class="product-info"><div class="product-category">${escapeHtml(item.category)}</div><div class="product-name">${escapeHtml(item.name)}</div><div class="product-details"><span>${details || "Selected with care"}</span><span class="product-price">${price}</span></div></div></article>`;
         }).join("");
       }
       function setStatus(message, warning) {

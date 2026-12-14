@@ -27,6 +27,8 @@ window.MACAR_CONFIG = Object.freeze({
 
 Only the published Inventory CSV is fetched by the public catalogue. Keep supplier information in the private Ledger tab.
 
+The public site's **Partner ledger** button currently opens the Google Sheet link provided by the owner. Google account sharing controls who can open or edit it. To use the separate password screen instead, deploy the Apps Script web app and replace `ledgerUrl` with its deployment URL.
+
 ## Publish the website
 
 The repository is configured to deploy with GitHub Pages. In repository **Settings → Pages**, choose **GitHub Actions** as the build and deployment source, then run the `Deploy dashboard to GitHub Pages` workflow. The public catalogue is separate from the password-protected ledger.
