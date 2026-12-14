@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f1">
+  <link rel="icon" href="data:,">
+  <title>Thread & Ledger — Caroline + May</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d3129;
+      --muted: #78827b;
+      --green: #245b45;
+      --green-dark: #193d30;
+      --green-pale: #e8f0e9;
+      --paper: #f7f6f1;
+      --white: #fff;
+      --line: #e9e9e2;
+      --orange: #e99062;
+      --shadow: 0 12px 35px rgb(34 49 39 / 6%);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    aside {
+      position: sticky; top: 0; height: 100vh; padding: 27px 18px;
+      background: var(--green-dark); color: #f4f6ef; display: flex; flex-direction: column;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 32px; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center;
+      background: #d6e5d7; color: var(--green-dark); font-family: Georgia, serif; font-size: 21px;
+    }
+    .brand-name { font: 600 18px/1.05 Georgia, serif; letter-spacing: -.3px; }
+    .brand-sub { color: #a9beb0; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 5px; }
+    .nav-label { color: #91a99a; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; padding: 10px 12px; text-transform: uppercase; }
+    .nav { display: grid; gap: 5px; }
+    .nav button {
+      display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px;
+      background: transparent; border: 0; border-radius: 9px; color: #c6d3c9; text-align: left;
+    }
+    .nav button.active, .nav button:hover { background: #2b5140; color: white; }
+    .nav-icon { width: 18px; text-align: center; font-size: 16px; }
+    .side-bottom { margin-top: auto; }
+    .partner-card { border: 1px solid #42604f; border-radius: 12px; padding: 15px; }
+    .partner-label { color: #a9beb0; font-size: 11px; }
+    .partner-names { margin-top: 7px; color: white; font: 17px Georgia, serif; }
+    .avatars { display: flex; margin-top: 13px; }
+    .avatar { width: 29px; height: 29px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--green-dark); background: #d8aa8a; color: #412e23; font-size: 10px; font-weight: 700; }
+    .avatar + .avatar { margin-left: -7px; background: #b7c8a9; }
+    main { min-width: 0; padding: 30px clamp(20px, 4vw, 56px) 52px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb strong { color: var(--ink); font-weight: 600; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .date-label { color: var(--muted); font-size: 12px; padding-right: 8px; }
+    .icon-button { border: 1px solid var(--line); background: white; width: 38px; height: 38px; border-radius: 10px; color: var(--ink); }
+    .user-chip { display: flex; align-items: center; gap: 9px; margin-left: 5px; }
+    .user-avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #e8d1bf; font-size: 11px; font-weight: 700; }
+    .user-chip span { font-size: 12px; font-weight: 600; }
+    .heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 25px; }
+    .eyebrow { color: var(--green); font-size: 11px; letter-spacing: 1.1px; font-weight: 700; text-transform: uppercase; }
+    h1 { margin: 5px 0 4px; font: 500 clamp(27px, 3vw, 35px)/1.15 Georgia, serif; letter-spacing: -.6px; }
+    .subheading { color: var(--muted); font-size: 13px; }
+    .button-primary {
+      display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 8px;
+      padding: 11px 15px; background: var(--green); color: white; font-weight: 600; white-space: nowrap;
+    }
+    .button-primary:hover { background: #1c4937; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card, .panel { background: white; border: 1px solid #efefe9; border-radius: 13px; box-shadow: var(--shadow); }
+    .stat-card { padding: 17px 18px 16px; min-height: 127px; }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 11px; }
+    .stat-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--green-pale); color: var(--green); font-size: 14px; }
+    .stat-value { margin-top: 12px; font: 500 24px/1 Georgia, serif; letter-spacing: -.5px; }
+    .stat-note { margin-top: 7px; color: var(--muted); font-size: 10px; }
+    .main-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, .85fr); gap: 17px; }
+    .panel { padding: 20px; }
+    .panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    h2 { margin: 0; font: 500 19px Georgia, serif; }
+    .panel-caption { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .text-button { padding: 4px 0; border: 0; background: transparent; color: var(--green); font-size: 11px; font-weight: 700; }
+    .chart-wrap { height: 206px; position: relative; }
+    .chart-wrap svg { width: 100%; height: 100%; overflow: visible; }
+    .chart-empty { display: none; position: absolute; inset: 20px 0; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; }
+    .chart-wrap.empty .chart-empty { display: flex; }
+    .chart-wrap.empty svg { opacity: .16; }
+    .legend { display: flex; gap: 17px; margin-top: 13px; color: var(--muted); font-size: 10px; }
+    .legend span { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: var(--green); }
+    .dot.orange { background: var(--orange); }
+    .snapshot-total { border-radius: 10px; background: #f6f7f3; padding: 14px; margin-bottom: 11px; }
+    .snapshot-total span { display: block; color: var(--muted); font-size: 11px; }
+    .snapshot-total strong { display: block; margin-top: 5px; font: 500 25px Georgia, serif; }
+    .snapshot-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 1px; border-bottom: 1px solid #f0f0eb; font-size: 11px; }
+    .snapshot-row:last-child { border-bottom: 0; }
+    .snapshot-row span { color: var(--muted); }
+    .snapshot-row strong { font-weight: 600; }
+    .verify-note { display: flex; gap: 8px; padding: 10px; margin-top: 12px; border-radius: 8px; background: #fff8eb; color: #806338; font-size: 10px; }
+    .section-table { margin-top: 17px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 9px 10px; color: #8a928b; font-size: 9px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+    td { padding: 11px 10px; border-top: 1px solid #f0f0eb; font-size: 11px; white-space: nowrap; }
+    .transaction-name { display: flex; align-items: center; gap: 9px; }
+    .transaction-icon { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 8px; background: #f0f4ee; color: var(--green); }
+    .transaction-name strong { display: block; font-size: 11px; font-weight: 600; }
+    .transaction-name small { color: var(--muted); font-size: 9px; }
+    .amount-positive { color: var(--green); font-weight: 700; }
+    .amount-negative { color: #a36a4c; font-weight: 700; }
+    .empty-row { padding: 25px; color: var(--muted); text-align: center; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 3; align-items: center; justify-content: center; padding: 18px; background: rgb(18 33 26 / 48%); }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(440px, 100%); background: white; border-radius: 15px; padding: 23px; box-shadow: 0 25px 80px rgb(0 0 0 / 20%); }
+    .modal-top { display: flex; justify-content: space-between; align-items: start; margin-bottom: 17px; }
+    .modal-top h2 { font-size: 22px; }
+    .close-button { border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .field { display: grid; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #5d6860; font-size: 11px; font-weight: 600; }
+    .field input, .field select { width: 100%; border: 1px solid #dfe4de; border-radius: 8px; padding: 10px; color: var(--ink); background: white; outline: none; }
+    .field input:focus, .field select:focus { border-color: var(--green); box-shadow: 0 0 0 3px #245b4518; }
+    .modal-submit { width: 100%; justify-content: center; margin-top: 17px; }
+    .hidden { display: none !important; }
+    .toast { position: fixed; right: 22px; bottom: 20px; z-index: 5; transform: translateY(20px); opacity: 0; pointer-events: none; padding: 12px 17px; border-radius: 9px; background: var(--green-dark); color: white; font-size: 12px; transition: .2s; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 1000px) {
+      .app { grid-template-columns: 205px minmax(0, 1fr); }
+      aside { padding-inline: 12px; }
+      main { padding-inline: 24px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .app { display: block; }
+      aside { position: static; height: auto; padding: 12px 15px; }
+      .brand { padding: 0 3px 12px; }
+      .brand-mark { width: 34px; height: 34px; }
+      .nav-label, .side-bottom { display: none; }
+      .nav { display: flex; overflow-x: auto; gap: 4px; scrollbar-width: none; }
+      .nav button { width: auto; flex: 0 0 auto; padding: 8px 10px; font-size: 11px; }
+      .nav-icon { display: none; }
+      main { padding: 19px 15px 35px; }
+      .topbar { margin-bottom: 23px; }
+      .user-chip span, .date-label { display: none; }
+      .heading { align-items: start; }
+      .heading .button-primary { padding: 10px 11px; font-size: 11px; }
+      .main-grid { grid-template-columns: 1fr; }
+      .panel { padding: 16px; }
+      .stat-card { min-height: 117px; padding: 14px; }
+      .stat-value { font-size: 22px; }
+      .chart-wrap { height: 180px; }
+    }
+    @media (max-width: 400px) {
+      .stats { gap: 9px; }
+      .stat-card { padding: 11px; }
+      .stat-top { font-size: 10px; }
+      .stat-value { font-size: 19px; }
+      .stat-note { font-size: 9px; }
+      .heading { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div><div class="brand-name">Thread & Ledger</div><div class="brand-sub">Clothing business</div></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-view="overview"><span class="nav-icon">⌂</span>Overview</button>
+        <button data-view="transactions"><span class="nav-icon">↔</span>Transactions</button>
+        <button data-view="inventory"><span class="nav-icon">▤</span>Stock & purchases</button>
+        <button data-view="partners"><span class="nav-icon">♧</span>Partners</button>
+      </nav>
+      <div class="side-bottom">
+        <div class="partner-card">
+          <div class="partner-label">Your business partners</div>
+          <div class="partner-names">Caroline & May</div>
+          <div class="avatars"><div class="avatar">CA</div><div class="avatar">MM</div></div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="breadcrumb">Workspace <span> / </span> <strong id="crumb">Overview</strong></div>
+        <div class="top-actions">
+          <span class="date-label" id="today"></span>
+          <button class="icon-button" id="exportButton" aria-label="Export transactions" title="Export transactions as CSV">↓</button>
+          <div class="user-chip"><div class="user-avatar">CA</div><span>Caroline</span></div>
+        </div>
+      </div>
+
+      <section id="overviewView">
+        <div class="heading">
+          <div><div class="eyebrow">Your business at a glance</div><h1>Good morning, Caroline</h1><div class="subheading">A clear picture of what you and May are building together.</div></div>
+          <button class="button-primary" id="addRecord"><span>＋</span> Add a record</button>
+        </div>
+        <div class="stats">
+          <article class="stat-card"><div class="stat-top"><span>Starting capital</span><span class="stat-icon">◈</span></div><div class="stat-value" id="capitalValue">KSh 200,000</div><div class="stat-note">Opening amount noted · confirm below</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Sales recorded</span><span class="stat-icon">↗</span></div><div class="stat-value" id="salesValue">KSh 0</div><div class="stat-note">From sales you enter here</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Business expenses</span><span class="stat-icon">↘</span></div><div class="stat-value" id="expenseValue">KSh 1,160</div><div class="stat-note">Includes notebook transaction costs</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Profit to date</span><span class="stat-icon">✳</span></div><div class="stat-value" id="profitValue">KSh -1,160</div><div class="stat-note">Sales less stock cost & expenses</div></article>
+        </div>
+
+        <div class="main-grid">
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Sales & expenses</h2><div class="panel-caption">Monthly activity from the records you add</div></div><button class="text-button" id="viewAll">View records →</button></div>
+            <div class="chart-wrap empty" id="chartWrap">
+              <svg viewBox="0 0 600 210" role="img" aria-label="Monthly sales and expenses chart">
+                <g stroke="#edf0eb" stroke-width="1"><path d="M44 25H590M44 70H590M44 115H590M44 160H590"/></g>
+                <g fill="#929b94" font-size="10"><text x="0" y="28">30k</text><text x="0" y="73">20k</text><text x="0" y="118">10k</text><text x="20" y="163">0</text>
+                  <text class="month-label" x="54" y="190"></text><text class="month-label" x="159" y="190"></text><text class="month-label" x="264" y="190"></text><text class="month-label" x="369" y="190"></text><text class="month-label" x="474" y="190"></text><text class="month-label" x="565" y="190"></text></g>
+                <path id="salesPath" d="" fill="none" stroke="#245b45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path id="expensePath" d="" fill="none" stroke="#e99062" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="chart-empty">Add sales and expenses to see your progress here.</div>
+            </div>
+            <div class="legend"><span><i class="dot"></i>Sales</span><span><i class="dot orange"></i>Expenses</span></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading"><div><h2>Notebook snapshot</h2><div class="panel-caption">Figures transcribed from your pages</div></div><span class="stat-icon">▧</span></div>
+            <div class="snapshot-total"><span>Recorded stock count value</span><strong>KSh 238,135</strong></div>
+            <div class="snapshot-row"><span>Opening capital noted</span><strong>KSh 200,000</strong></div>
+            <div class="snapshot-row"><span>Transaction costs noted</span><strong>KSh 1,160</strong></div>
+            <div class="verify-note"><span>ⓘ</span><span>Handwritten figures are estimates from the photos. Please verify before using them for accounting.</span></div>
+          </section>
+        </div>
+
+        <section class="panel section-table">
+          <div class="panel-heading"><div><h2>Recent activity</h2><div class="panel-caption">Sales, purchases and expenses in one place</div></div><button class="text-button" id="exportLink">Export CSV ↓</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Activity</th><th>Date</th><th>Category</th><th>Amount</th></tr></thead><tbody id="activityRows"></tbody></table></div>
+        </section>
+      </section>
+
+      <section id="transactionsView" class="hidden">
+        <div class="heading"><div><div class="eyebrow">Money in, money out</div><h1>Transactions</h1><div class="subheading">A shared record of sales, stock purchases and business costs.</div></div><button class="button-primary add-section-record">＋ Add a record</button></div>
+        <section class="panel"><div class="panel-heading"><div><h2>All activity</h2><div class="panel-caption">Your newest records appear first</div></div><button class="text-button export-section">Export CSV ↓</button></div><div class="table-wrap"><table><thead><tr><th>Activity</th><th>Date</th><th>Category</th><th>Amount</th></tr></thead><tbody id="allActivityRows"></tbody></table></div></section>
+      </section>
+
+      <section id="inventoryView" class="hidden">
+        <div class="heading"><div><div class="eyebrow">Clothing & stock</div><h1>Stock & purchases</h1><div class="subheading">Track what you invest in clothes and supplies.</div></div><button class="button-primary add-section-record">＋ Record purchase</button></div>
+        <section class="panel"><div class="panel-heading"><div><h2>Stock overview</h2><div class="panel-caption">Opening stock value from the handwritten stock-taking page</div></div></div><div class="snapshot-total"><span>Opening stock value · verify amount</span><strong>KSh 238,135</strong></div><div class="verify-note"><span>ⓘ</span><span>The notes show a combined stock figure, but don't clearly list garment names or quantities. Add purchases individually as you confirm the details.</span></div></section>
+        <section class="panel section-table"><div class="panel-heading"><div><h2>Purchases recorded in app</h2><div class="panel-caption">New stock entries are saved on this device</div></div></div><div class="table-wrap"><table><thead><tr><th>Item / details</th><th>Date</th><th>Category</th><th>Amount</th></tr></thead><tbody id="purchaseRows"></tbody></table></div></section>
+      </section>
+
+      <section id="partnersView" class="hidden">
+        <div class="heading"><div><div class="eyebrow">Shared ownership</div><h1>Your partnership</h1><div class="subheading">Keep Caroline and May's contributions visible and easy to reconcile.</div></div></div>
+        <section class="panel"><div class="panel-heading"><div><h2>Business partners</h2><div class="panel-caption">Clothing business · shared record keeping</div></div></div><div class="snapshot-row"><span>Partner</span><strong>Caroline Atieno</strong></div><div class="snapshot-row"><span>Partner</span><strong>May Maloba</strong></div><div class="snapshot-row"><span>Opening capital in notebook</span><strong>KSh 200,000</strong></div><div class="verify-note"><span>ⓘ</span><span>The notes mention money received from May, but do not clearly establish each partner's total contribution or ownership share. Confirm the figures together before dividing profits.</span></div></section>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <form class="modal" id="recordForm">
+      <div class="modal-top"><div><h2 id="modalTitle">Add a record</h2><div class="panel-caption">Keep your business books up to date.</div></div><button type="button" class="close-button" id="closeModal" aria-label="Close">×</button></div>
+      <div class="form-grid">
+        <div class="field full"><label for="recordType">Record type</label><select id="recordType" required><option value="sale">Sale</option><option value="purchase">Stock purchase</option><option value="expense">Business expense</option><option value="capital">Partner contribution</option></select></div>
+        <div class="field full"><label for="description">Description</label><input id="description" required maxlength="80" placeholder="e.g. Dress sale, fabric purchase"></div>
+        <div class="field"><label for="amount">Amount (KSh)</label><input id="amount" type="number" min="1" step="1" required placeholder="0"></div>
+        <div class="field" id="costField"><label for="costAmount">Item cost (KSh)</label><input id="costAmount" type="number" min="0" step="1" placeholder="0"></div>
+        <div class="field" id="partnerField"><label for="partner">Partner</label><select id="partner"><option>Caroline Atieno</option><option>May Maloba</option></select></div>
+        <div class="field"><label for="recordDate">Date</label><input id="recordDate" type="date" required></div>
+      </div>
+      <button class="button-primary modal-submit" type="submit">Save record</button>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "thread-ledger-records-v1";
+      const baseExpenses = 1160;
+      const readRecords = () => {
+        try {
+          const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(value) ? value.filter(item => item && typeof item === "object") : [];
+        } catch {
+          return [];
+        }
+      };
+      let records = readRecords();
+      const money = value => `KSh ${Number(value || 0).toLocaleString("en-KE")}`;
+      const $ = id => document.getElementById(id);
+      const today = new Date();
+      $("today").textContent = today.toLocaleDateString("en-KE", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+      $("recordDate").value = today.toISOString().slice(0, 10);
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      }
+      function categoryLabel(type) {
+        return ({ sale: "Sale", purchase: "Stock purchase", expense: "Expense", capital: "Contribution" })[type] || "Record";
+      }
+      function iconFor(type) {
+        return ({ sale: "↗", purchase: "▤", expense: "↘", capital: "◈" })[type] || "•";
+      }
+      function renderRows(target, list, emptyText) {
+        const body = $(target);
+        if (!list.length) {
+          body.innerHTML = `<tr><td class="empty-row" colspan="4">${emptyText}</td></tr>`;
+          return;
+        }
+        body.innerHTML = list.map(record => {
+          const incoming = record.type === "sale" || record.type === "capital";
+          return `<tr><td><div class="transaction-name"><span class="transaction-icon">${iconFor(record.type)}</span><span><strong>${escapeHtml(record.description)}</strong><small>${record.partner ? escapeHtml(record.partner) : categoryLabel(record.type)}</small></span></div></td><td>${escapeHtml(record.date)}</td><td>${categoryLabel(record.type)}</td><td class="${incoming ? "amount-positive" : "amount-negative"}">${incoming ? "+" : "−"}${money(record.amount)}</td></tr>`;
+        }).join("");
+      }
+      function renderChart() {
+        const monthStarts = [];
+        for (let offset = 5; offset >= 0; offset--) {
+          monthStarts.push(new Date(today.getFullYear(), today.getMonth() - offset, 1));
+        }
+        const totals = monthStarts.map(month => {
+          const monthRecords = records.filter(item => {
+            const date = new Date(`${item.date}T00:00:00`);
+            return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
+          });
+          return {
+            sales: monthRecords.filter(item => item.type === "sale").reduce((sum, item) => sum + Number(item.amount), 0),
+            expenses: monthRecords.filter(item => item.type === "expense").reduce((sum, item) => sum + Number(item.amount), 0)
+          };
+        });
+        const peak = Math.max(1, ...totals.flatMap(item => [item.sales, item.expenses]));
+        const xPositions = [55, 160, 265, 370, 475, 580];
+        const pathFor = key => totals.map((item, index) => {
+          const y = 160 - (item[key] / peak) * 125;
+          return `${index === 0 ? "M" : "L"}${xPositions[index]} ${y.toFixed(1)}`;
+        }).join(" ");
+        $("salesPath").setAttribute("d", pathFor("sales"));
+        $("expensePath").setAttribute("d", pathFor("expenses"));
+        document.querySelectorAll(".month-label").forEach((label, index) => {
+          label.textContent = monthStarts[index].toLocaleDateString("en", { month: "short" });
+        });
+        $("chartWrap").classList.toggle("empty", !records.some(item => item.type === "sale" || item.type === "expense"));
+      }
+      function render() {
+        const sales = records.filter(record => record.type === "sale").reduce((sum, item) => sum + Number(item.amount), 0);
+        const costs = records.filter(record => record.type === "sale").reduce((sum, item) => sum + Number(item.cost || 0), 0);
+        const expenses = baseExpenses + records.filter(record => record.type === "expense").reduce((sum, item) => sum + Number(item.amount), 0);
+        const profit = sales - costs - expenses;
+        $("salesValue").textContent = money(sales);
+        $("expenseValue").textContent = money(expenses);
+        $("profitValue").textContent = money(profit);
+        $("profitValue").style.color = profit < 0 ? "#a36a4c" : "var(--green)";
+        $("capitalValue").textContent = money(200000 + records.filter(record => record.type === "capital").reduce((sum, item) => sum + Number(item.amount), 0));
+        const newest = [...records].sort((a, b) => b.date.localeCompare(a.date));
+        renderRows("activityRows", newest.slice(0, 5), "No records yet. Add a sale, purchase or expense to get started.");
+        renderRows("allActivityRows", newest, "No records yet. Add a record to start your ledger.");
+        renderRows("purchaseRows", newest.filter(record => record.type === "purchase"), "No purchases recorded yet.");
+        renderChart();
+      }
+      function openModal(type) {
+        $("modalBackdrop").classList.add("open");
+        if (type) $("recordType").value = type;
+        updateFields();
+        $("description").focus();
+      }
+      function closeModal() { $("modalBackdrop").classList.remove("open"); }
+      function updateFields() {
+        const type = $("recordType").value;
+        $("costField").classList.toggle("hidden", type !== "sale");
+        $("partnerField").classList.toggle("hidden", type !== "capital");
+        $("costAmount").required = false;
+      }
+      function exportCsv() {
+        const rows = [["Date", "Type", "Description", "Partner", "Amount (KSh)", "Item cost (KSh)"]];
+        [...records].sort((a, b) => a.date.localeCompare(b.date)).forEach(item => rows.push([item.date, categoryLabel(item.type), item.description, item.partner || "", item.amount, item.cost || 0]));
+        const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        link.download = "thread-and-ledger-transactions.csv";
+        link.click();
+        URL.revokeObjectURL(link.href);
+      }
+      document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => {
+        document.querySelectorAll(".nav button").forEach(item => item.classList.toggle("active", item === button));
+        document.querySelectorAll("main > section").forEach(section => section.classList.add("hidden"));
+        $(`${button.dataset.view}View`).classList.remove("hidden");
+        $("crumb").textContent = button.textContent.trim();
+      }));
+      $("addRecord").addEventListener("click", () => openModal());
+      document.querySelectorAll(".add-section-record").forEach(button => button.addEventListener("click", () => openModal(button.textContent.includes("purchase") ? "purchase" : undefined)));
+      $("closeModal").addEventListener("click", closeModal);
+      $("modalBackdrop").addEventListener("click", event => { if (event.target === $("modalBackdrop")) closeModal(); });
+      $("recordType").addEventListener("change", updateFields);
+      $("viewAll").addEventListener("click", () => document.querySelector('[data-view="transactions"]').click());
+      $("exportButton").addEventListener("click", exportCsv);
+      $("exportLink").addEventListener("click", exportCsv);
+      document.querySelectorAll(".export-section").forEach(button => button.addEventListener("click", exportCsv));
+      $("recordForm").addEventListener("submit", event => {
+        event.preventDefault();
+        const record = {
+          id: (globalThis.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+          type: $("recordType").value,
+          description: $("description").value.trim(),
+          amount: Number($("amount").value),
+          cost: Number($("costAmount").value || 0),
+          partner: $("recordType").value === "capital" ? $("partner").value : "",
+          date: $("recordDate").value
+        };
+        if (!record.description || !Number.isFinite(record.amount) || record.amount <= 0 || !record.date) return;
+        records.push(record);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        render();
+        event.target.reset();
+        $("recordDate").value = today.toISOString().slice(0, 10);
+        updateFields();
+        closeModal();
+        const toast = $("toast");
+        toast.textContent = "Record saved on this device.";
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2400);
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
