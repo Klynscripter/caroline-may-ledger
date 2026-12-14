@@ -40,6 +40,9 @@
     th { padding:9px;color:#746862;background:#f7f0e5;font-size:9px;text-transform:uppercase;letter-spacing:.5px; }
     td { padding:10px 9px;border-bottom:1px solid #efe7de;font-size:11px;vertical-align:top; }
     .positive { color:#47754f;font-weight:700; }.negative{color:#a34c43;font-weight:700;}
+    .status-review { display:inline-block;padding:3px 6px;border-radius:3px;background:#fff0d6;color:#815415;font-size:10px;font-weight:700; }
+    .status-verified { display:inline-block;padding:3px 6px;border-radius:3px;background:#e6f0e5;color:#426b48;font-size:10px;font-weight:700; }
+    .sheet-link { color:var(--red);font-size:11px;font-weight:700;text-decoration:none; }
     .modal-bg { display:none;position:fixed;inset:0;z-index:4;align-items:center;justify-content:center;padding:15px;background:#1e1512aa; }
     .modal-bg.open { display:flex; }
     .modal { width:min(650px,100%);max-height:92vh;overflow:auto;background:var(--paper);padding:20px;border-radius:9px; }
@@ -68,7 +71,7 @@
     </section>
 
     <section id="ledgerPanel" class="hidden">
-      <div class="toolbar"><div><div class="eyebrow">Caroline Atieno & May Maloba</div><h1>Business ledger</h1><div class="muted">Sales, stock, suppliers and expenses · KSh</div></div><div class="actions"><button class="secondary" id="inventoryButton">＋ Add item</button><button class="primary" id="entryButton">＋ Add transaction</button></div></div>
+      <div class="toolbar"><div><div class="eyebrow">Caroline Atieno & May Maloba</div><h1>Business ledger</h1><div class="muted">Sales, stock, suppliers and expenses · KSh · <a class="sheet-link" id="spreadsheetLink" href="#" target="_blank" rel="noopener noreferrer">Open the shared Sheet ↗</a></div></div><div class="actions"><button class="secondary" id="inventoryButton">＋ Add item</button><button class="primary" id="entryButton">＋ Add transaction</button></div></div>
       <div class="stats">
         <div class="stat"><span>Sales recorded</span><strong id="salesTotal">KSh 0</strong></div>
         <div class="stat"><span>Purchases recorded</span><strong id="purchasesTotal">KSh 0</strong></div>
@@ -76,8 +79,8 @@
         <div class="stat"><span>Profit from entered sales</span><strong id="profitTotal">KSh 0</strong></div>
       </div>
       <section class="panel"><div class="toolbar"><div><h2>Inventory</h2><div class="muted">Quantities update when you record stock purchases and sales.</div></div></div><div class="table-wrap"><table><thead><tr><th>SKU</th><th>Item</th><th>Category</th><th>Size / colour</th><th>Available</th><th>Selling price</th></tr></thead><tbody id="inventoryRows"></tbody></table></div></section>
-      <section class="panel"><div class="toolbar"><div><h2>Recent transactions</h2><div class="muted">Only entries saved to the shared Google Sheet appear here.</div></div><button class="secondary" id="refreshButton">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Supplier</th><th>Category</th><th>Partner</th><th>Amount</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></section>
-      <div class="muted">Photo amounts are unverified references in the Private Dashboard. They are not included in profit calculations.</div>
+      <section class="panel"><div class="toolbar"><div><h2>Recent transactions & notebook figures</h2><div class="muted">Review rows are visible here but stay out of verified totals and stock until reconciled.</div></div><button class="secondary" id="refreshButton">Refresh</button></div><div class="table-wrap"><table style="min-width:1200px"><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Supplier</th><th>Category</th><th>Partner</th><th>Recorded by</th><th>Amount</th><th>Fee</th><th>Reference</th><th>Status</th><th>Source</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></section>
+      <div class="muted">Confirm notebook figures together in the shared Sheet. Only entries marked Verified are included in calculated totals.</div>
     </section>
   </main>
 
@@ -93,6 +96,7 @@
         <div class="field"><label for="txSupplier">Supplier</label><input id="txSupplier" maxlength="100" placeholder="Supplier name"></div>
         <div class="field"><label for="txQuantity">Quantity</label><input id="txQuantity" type="number" min="0" step="1" value="0"></div>
         <div class="field"><label for="txAmount">Amount (KSh)</label><input id="txAmount" type="number" min="1" step="1" required></div>
+        <div class="field"><label for="txFee">Transaction fee (KSh)</label><input id="txFee" type="number" min="0" step="1" value="0"></div>
         <div class="field"><label for="txCost">Cost of sold items (KSh)</label><input id="txCost" type="number" min="0" step="1" value="0"></div>
         <div class="field"><label for="txPartner">Partner</label><select id="txPartner"><option value="">Not applicable</option><option>Caroline Atieno</option><option>May Maloba</option></select></div>
         <div class="field"><label for="txPayment">Payment method</label><input id="txPayment" placeholder="Cash, M-Pesa, bank"></div>
@@ -147,13 +151,14 @@
     async function refresh() {
       try {
         const data = await callServer("getLedgerData", sessionToken);
+        $("spreadsheetLink").href = data.spreadsheetUrl;
         $("salesTotal").textContent = money(data.totals.sales);
         $("purchasesTotal").textContent = money(data.totals.purchases);
         $("expensesTotal").textContent = money(data.totals.expenses);
         $("profitTotal").textContent = money(data.totals.profit);
         $("profitTotal").style.color = data.totals.profit < 0 ? "#a34c43" : "#47754f";
         $("inventoryRows").innerHTML = data.products.length ? data.products.map(item => `<tr><td>${escapeHtml(item.sku)}</td><td>${escapeHtml(item.item)}</td><td>${escapeHtml(item.category)}</td><td>${escapeHtml([item.size,item.colour].filter(Boolean).join(" / ") || "—")}</td><td>${item.available}</td><td>${money(item.price)}</td></tr>`).join("") : `<tr><td colspan="6">No stock items yet. Add an item to start your inventory.</td></tr>`;
-        $("ledgerRows").innerHTML = data.entries.length ? data.entries.map(item => `<tr><td>${escapeHtml(item.date)}</td><td>${escapeHtml(item.type)}</td><td>${escapeHtml(item.description)}</td><td>${escapeHtml(item.supplier || "—")}</td><td>${escapeHtml(item.category || "—")}</td><td>${escapeHtml(item.recordedBy || "—")}</td><td class="${item.type === "Sale" || item.type === "Capital contribution" ? "positive" : "negative"}">${money(item.amount)}</td></tr>`).join("") : `<tr><td colspan="7">No transactions yet. Add your first verified entry.</td></tr>`;
+        $("ledgerRows").innerHTML = data.entries.length ? data.entries.map(item => `<tr><td>${escapeHtml(item.date || "—")}</td><td>${escapeHtml(item.type)}</td><td>${escapeHtml(item.description)}</td><td>${escapeHtml(item.supplier || "—")}</td><td>${escapeHtml(item.category || "—")}</td><td>${escapeHtml(item.partner || "—")}</td><td>${escapeHtml(item.recordedBy || "—")}</td><td class="${item.type === "Sale" || item.type === "Capital contribution" ? "positive" : "negative"}">${money(item.amount)}</td><td>${money(item.fee)}</td><td>${escapeHtml(item.reference || "—")}</td><td><span class="${item.status === "Verified" ? "status-verified" : "status-review"}">${escapeHtml(item.status)}</span></td><td>${escapeHtml(item.source || "Partner interface")}</td></tr>`).join("") : `<tr><td colspan="12">No transactions yet. Add your first verified entry.</td></tr>`;
       } catch (error) {
         if (error.message.includes("session has expired")) {
           sessionStorage.removeItem("macarLedgerSession");
@@ -192,7 +197,7 @@
         supplier: $("txSupplier").value.trim(), quantity: $("txQuantity").value,
         amount: $("txAmount").value, cost: $("txCost").value,
         partner: $("txPartner").value, payment: $("txPayment").value.trim(),
-        reference: $("txReference").value.trim(), notes: $("txNotes").value.trim(),
+        reference: $("txReference").value.trim(), fee: $("txFee").value, notes: $("txNotes").value.trim(),
         recordedBy: $("txRecordedBy").value
       };
       try {

@@ -10,7 +10,7 @@ const MACAR = {
     "Skirts",
     "Other"
   ],
-  types: ["Sale", "Purchase", "Expense", "Transaction fee", "Capital contribution"],
+  types: ["Sale", "Purchase", "Expense", "Transaction fee", "Capital contribution", "Notebook entry - verify"],
   inventoryHeaders: [
     "SKU", "Item", "Category", "Size", "Colour", "Opening Qty",
     "Selling Price (KSh)", "Purchased Qty", "Sold Qty", "Qty Available", "Status"
@@ -18,7 +18,7 @@ const MACAR = {
   ledgerHeaders: [
     "Date", "Type", "SKU", "Description", "Supplier", "Clothing Category",
     "Quantity", "Amount (KSh)", "Cost of Goods Sold (KSh)", "Partner",
-    "Payment Method", "Reference", "Notes", "Recorded By"
+    "Payment Method", "Reference", "Fee (KSh)", "Notes", "Recorded By", "Entry Status", "Source"
   ]
 };
 
@@ -42,6 +42,7 @@ function setupMaCarOutfits_() {
 
   setupInventory_(inventory);
   setupLedger_(ledger);
+  seedNotebookEntries_(ledger);
   setupDashboard_(dashboard);
   setupPhotoNotes_(notes);
   setupGuide_(guide, ss.getUrl());
@@ -76,7 +77,8 @@ function doGet() {
   return HtmlService.createHtmlOutputFromFile("Ledger")
     .setTitle("MaCar Outfits · Partner ledger")
     .addMetaTag("viewport", "width=device-width, initial-scale=1")
-    .addMetaTag("robots", "noindex,nofollow");
+    .addMetaTag("robots", "noindex,nofollow")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function loginLedger(password) {
@@ -111,17 +113,23 @@ function getLedgerData(token) {
     partner: String(row[9] || ""),
     payment: String(row[10] || ""),
     reference: String(row[11] || ""),
-    notes: String(row[12] || ""),
-    recordedBy: String(row[13] || "")
+    fee: Number(row[12]) || 0,
+    notes: String(row[13] || ""),
+    recordedBy: String(row[14] || ""),
+    status: String(row[15] || "Review"),
+    source: String(row[16] || "")
   })).reverse();
   const totals = entries.reduce((sum, item) => {
+    if (item.status !== "Verified") return sum;
     if (item.type === "Sale") { sum.sales += item.amount; sum.costOfSales += item.cost; }
     if (item.type === "Purchase") sum.purchases += item.amount;
-    if (item.type === "Expense" || item.type === "Transaction fee") sum.expenses += item.amount;
+    if (item.type === "Expense") sum.expenses += item.amount;
+    if (item.type === "Transaction fee") sum.fees += item.amount;
+    sum.fees += item.fee;
     if (item.type === "Capital contribution") sum.contributions += item.amount;
     return sum;
-  }, { sales: 0, costOfSales: 0, purchases: 0, expenses: 0, contributions: 0 });
-  totals.profit = totals.sales - totals.costOfSales - totals.expenses;
+  }, { sales: 0, costOfSales: 0, purchases: 0, expenses: 0, fees: 0, contributions: 0 });
+  totals.profit = totals.sales - totals.costOfSales - totals.expenses - totals.fees;
   const products = inventory.getLastRow() < 2 ? [] : inventory.getRange(2, 1, inventory.getLastRow() - 1, MACAR.inventoryHeaders.length).getValues()
     .filter(row => row[0] && row[1])
     .map(row => ({
@@ -131,7 +139,7 @@ function getLedgerData(token) {
       purchased: Number(row[7]) || 0, sold: Number(row[8]) || 0,
       available: Number(row[9]) || 0
     }));
-  return { entries: entries.slice(0, 100), totals: totals, products: products };
+  return { entries: entries.slice(0, 100), totals: totals, products: products, spreadsheetUrl: ss.getUrl() };
 }
 
 function saveLedgerEntry(token, input) {
@@ -139,6 +147,8 @@ function saveLedgerEntry(token, input) {
   if (!input || !MACAR.types.includes(input.type)) throw new Error("Choose a valid transaction type.");
   const amount = Number(input.amount);
   if (!Number.isFinite(amount) || amount <= 0) throw new Error("Enter an amount greater than zero.");
+  const fee = Number(input.fee || 0);
+  if (!Number.isFinite(fee) || fee < 0) throw new Error("Enter a zero or positive transaction fee.");
   const date = new Date(String(input.date || "") + "T12:00:00");
   if (isNaN(date.getTime())) throw new Error("Enter a valid date.");
   const quantity = Number(input.quantity || 0);
@@ -169,8 +179,8 @@ function saveLedgerEntry(token, input) {
     date, input.type, String(input.sku || "").trim(), String(input.description || "").trim(),
     String(input.supplier || "").trim(), String(input.category || ""),
     quantity, amount, cost, String(input.partner || ""), String(input.payment || ""),
-    String(input.reference || "").trim(), String(input.notes || "").trim(),
-    String(input.recordedBy || "")
+    String(input.reference || "").trim(), fee, String(input.notes || "").trim(),
+    String(input.recordedBy || ""), "Verified", "Partner interface"
   ]);
   return getLedgerData(token);
 }
@@ -198,8 +208,8 @@ function saveInventoryItem(token, input) {
     sku, name, category, String(input.size || ""), String(input.colour || ""), openingQty, price
   ]]);
   sheet.getRange(row, 8, 1, 4).setFormulas([[
-    `=SUMIFS(Ledger!$G:$G,Ledger!$C:$C,A${row},Ledger!$B:$B,"Purchase")`,
-    `=SUMIFS(Ledger!$G:$G,Ledger!$C:$C,A${row},Ledger!$B:$B,"Sale")`,
+    `=SUMIFS(Ledger!$G:$G,Ledger!$C:$C,A${row},Ledger!$B:$B,"Purchase",Ledger!$P:$P,"Verified")`,
+    `=SUMIFS(Ledger!$G:$G,Ledger!$C:$C,A${row},Ledger!$B:$B,"Sale",Ledger!$P:$P,"Verified")`,
     `=F${row}+H${row}-I${row}`,
     `=IF(J${row}>0,"Available","Sold out")`
   ]]);
@@ -210,8 +220,8 @@ function setupInventory_(sheet) {
   const formulaRows = [];
   for (let row = 2; row <= 501; row++) {
     formulaRows.push([
-      `=IF(A${row}="","",SUMIFS(Ledger!$G:$G,Ledger!$C:$C,A${row},Ledger!$B:$B,"Purchase"))`,
-      `=IF(A${row}="","",SUMIFS(Ledger!$G:$G,Ledger!$C:$C,A${row},Ledger!$B:$B,"Sale"))`,
+      `=IF(A${row}="","",SUMIFS(Ledger!$G:$G,Ledger!$C:$C,A${row},Ledger!$B:$B,"Purchase",Ledger!$P:$P,"Verified"))`,
+      `=IF(A${row}="","",SUMIFS(Ledger!$G:$G,Ledger!$C:$C,A${row},Ledger!$B:$B,"Sale",Ledger!$P:$P,"Verified"))`,
       `=IF(A${row}="","",F${row}+H${row}-I${row})`,
       `=IF(A${row}="","",IF(J${row}>0,"Available","Sold out"))`
     ]);
@@ -237,47 +247,95 @@ function setupLedger_(sheet) {
   sheet.getRange(2, 1, 1000, 1).setNumberFormat("dd mmm yyyy");
   sheet.getRange(2, 7, 1000, 1).setNumberFormat("0");
   sheet.getRange(2, 8, 1000, 2).setNumberFormat('"KSh" #,##0');
+  sheet.getRange(2, 13, 1000, 1).setNumberFormat('"KSh" #,##0');
   sheet.setFrozenRows(1);
   sheet.setColumnWidths(1, MACAR.ledgerHeaders.length, 140);
   sheet.setColumnWidth(4, 220);
-  sheet.setColumnWidth(13, 260);
+  sheet.setColumnWidth(14, 320);
+  sheet.setColumnWidth(17, 200);
+}
+
+function seedNotebookEntries_(ledger) {
+  const entries = [
+    ["", "Opening funds received from May", 200000, 0, "", "Photo 1 says KSh 200,000 received from May. Confirm whether this is capital and when it was received.", "May Maloba", "Photo 1"],
+    ["", "M-Pesa amount noted at the start", 4200, 0, "", "A separate KSh 4,200 is mentioned in the opening note; account and relationship to capital need checking.", "", "Photo 1"],
+    ["", "Cash at hand noted", 30000, 0, "", "The handwriting appears to say KSh 30,000 at hand; confirm the amount.", "", "Photo 1"],
+    ["", "Opening amount arithmetic (summary only)", 204200, 0, "", "Written as KSh 200,000 + KSh 4,200 = KSh 204,200. Summary duplicates the two preceding references; do not add twice.", "", "Photo 1"],
+    ["", "Transfer 1 — recipient handwriting unclear", 25200, 108, "M-Pesa balance written: 178,902", "Appears to say KSh 25,200 sent to Osman Mohamed. Confirm recipient and purpose.", "", "Photo 1"],
+    ["", "Transfer 2 — recipient handwriting unclear", 7200, 76, "M-Pesa balance written: 171,624", "Appears to say KSh 7,200 sent to Mohammed Bungo. Confirm recipient and purpose.", "", "Photo 1"],
+    ["", "Withdrawal 3 — reference unclear", 6600, 87, "M-Pesa balance written: 164,937", "KSh 6,600 withdrawal; payee/reference is not clear.", "", "Photo 1"],
+    ["", "Withdrawal 4 — reference unclear", 11000, 167, "M-Pesa balance written: 153,770", "KSh 11,000 withdrawal; payee/reference is not clear.", "", "Photo 1"],
+    ["", "Withdrawal 5 — reference unclear", 24100, 197, "M-Pesa balance written: 129,433", "Appears to say KSh 24,100. Confirm amount and recipient.", "", "Photo 1"],
+    ["", "Transaction 6 — amount unclear, Crown noted", 0, 0, "M-Pesa balance written: 128,863", "The page mentions a transaction to “Crown” but the amount is not legible.", "", "Photo 2"],
+    ["", "Loader payment — Oscar Mageto", 600, 13, "M-Pesa balance written: 128,250", "Appears to say KSh 600 sent to loader Oscar Mageto; verify that this was a business cost.", "", "Photo 2"],
+    ["", "Taxi payment — Christopher Mutu", 0, 13, "M-Pesa balance written: 127,337", "Recipient and transaction cost are noted, but the amount is not legible.", "", "Photo 2"],
+    ["", "Transfer 7 — Mohammed Sheikh", 5400, 78, "M-Pesa balance written: 80,972", "Appears to say KSh 5,400 sent to Mohammed Sheikh. Verify purpose.", "", "Photo 4"],
+    ["", "Transfer 8 — Mohammed Sharif", 4200, 57, "M-Pesa balance written: 76,715", "Appears to say KSh 4,200 sent to Mohammed Sharif. Verify purpose.", "", "Photo 4"],
+    ["", "Transfer 9 — Equity bank account", 19800, 62, "M-Pesa balance written: 56,873", "Appears to say KSh 19,800 sent to an Equity bank account. Balance arithmetic differs by KSh 20; verify.", "", "Photo 4"],
+    ["", "Withdrawal 10 — account name unclear", 7200, 87, "M-Pesa balance written: 49,586", "KSh 7,200 withdrawal. Confirm the account name and purpose.", "", "Photo 4"],
+    ["", "Withdrawal 11 — account name unclear", 40000, 278, "M-Pesa balance written: 9,300", "KSh 40,000 withdrawal. Written balance appears to differ by KSh 8; verify.", "", "Photo 4"],
+    ["", "Transfer 12 — recipient unclear", 9000, 0, "M-Pesa balance may read: 260", "Appears to say KSh 9,000 sent to a recipient whose name is unclear. Confirm amount, fee and ending balance.", "", "Photo 4"],
+    ["", "Taxi fare noted on 8 Nov — year unclear", 280, 0, "", "Notebook expense list appears to include a KSh 280 taxi fare. Verify route, date and currency.", "", "Photo 2"],
+    ["", "Lunch noted on 8 Nov — year unclear", 500, 0, "", "Notebook expense list appears to include KSh 500 lunch. Verify date and purpose.", "", "Photo 2"],
+    ["", "Taxi fare noted on 8 Nov — year unclear", 310, 0, "", "Notebook expense list appears to include a KSh 310 taxi fare. Verify route and date.", "", "Photo 2"],
+    ["", "Transport cost noted on 9 Nov — year unclear", 70, 0, "", "Appears in transport notes dated 9 Nov; year, route and vehicle purpose are unclear.", "", "Photo 2"],
+    ["", "Transport cost noted on 9 Nov — year unclear", 100, 0, "", "Appears in transport notes dated 9 Nov; year, route and vehicle purpose are unclear.", "", "Photo 2"],
+    ["", "Transport cost noted on 9 Nov — year unclear", 50, 0, "", "Appears in transport notes dated 9 Nov; year, route and vehicle purpose are unclear.", "", "Photo 2"],
+    ["", "Physical stock/home tally — category breakdown unclear", 238135, 0, "", "Photo 5 gives a total of KSh 238,135, but item names, categories and the meaning of the total cannot be reconciled confidently.", "", "Photo 5"],
+    ["", "Transaction fee total — summary only", 0, 1160, "", "Photo 5 gives transaction costs totalling KSh 1,160. This may overlap with individual fees above; summary is not included in totals.", "", "Photo 5"]
+  ];
+  const existing = ledger.getLastRow() < 2 ? [] : ledger.getRange(2, 1, ledger.getLastRow() - 1, MACAR.ledgerHeaders.length).getValues();
+  const existingKeys = new Set(existing.map(row => `${row[3]}\u0000${row[16]}`));
+  const rows = entries
+    .filter(([, description, , , , , , source]) => !existingKeys.has(`${description}\u0000${source}`))
+    .map(([date, description, amount, fee, reference, notes, partner, source]) => [
+      date ? new Date(date + "T12:00:00") : "",
+      "Notebook entry - verify", "", description, "", "", 0, amount, 0, partner,
+      "M-Pesa / cash (unclear)", reference, fee, notes, "", "Review", source
+    ]);
+  if (rows.length) ledger.getRange(ledger.getLastRow() + 1, 1, rows.length, MACAR.ledgerHeaders.length).setValues(rows);
 }
 
 function setupDashboard_(sheet) {
   const rows = [
     ["Metric", "Amount (KSh)", "How to read this"],
-    ["Sales entered", '=SUMIF(Ledger!B:B,"Sale",Ledger!H:H)', "Only sales entered in the Ledger."],
-    ["Cost of sold items", '=SUMIF(Ledger!B:B,"Sale",Ledger!I:I)', "Enter cost of goods sold for each sale."],
+    ["Verified sales entered", '=SUMIFS(Ledger!H:H,Ledger!B:B,"Sale",Ledger!P:P,"Verified")', "Only confirmed sales entered in the Ledger."],
+    ["Verified cost of sold items", '=SUMIFS(Ledger!I:I,Ledger!B:B,"Sale",Ledger!P:P,"Verified")', "Enter cost of goods sold for each sale."],
     ["Gross profit from entered sales", "=B4-B5", "Sales less cost of goods sold."],
-    ["Stock purchases entered", '=SUMIF(Ledger!B:B,"Purchase",Ledger!H:H)', "Purchases are cash outflows, not automatically a profit expense."],
-    ["Operating expenses & fees entered", '=SUMIF(Ledger!B:B,"Expense",Ledger!H:H)+SUMIF(Ledger!B:B,"Transaction fee",Ledger!H:H)', "Expenses and transfer fees entered in the Ledger."],
-    ["Net profit from entered sales", "=B6-B8", "Reflects only verified entries in the Ledger."],
-    ["Partner contributions entered", '=SUMIF(Ledger!B:B,"Capital contribution",Ledger!H:H)', "Only contributions entered in the Ledger."],
-    ["Opening capital noted · verify separately", 200000, "A handwritten note says May gave KSh 200,000; a separate KSh 4,200 is also mentioned. Neither is included in calculated totals."],
-    ["Physical tally noted · breakdown unclear", 238135, "Notebook total says KSh 238,135; photos do not clearly reconcile what this amount represents."],
-    ["Transaction-cost total noted · verify", 1160, "Handwritten total; individual charges need checking before entry as expenses."]
+    ["Verified stock purchases", '=SUMIFS(Ledger!H:H,Ledger!B:B,"Purchase",Ledger!P:P,"Verified")', "Purchases are cash outflows, not automatically a profit expense."],
+    ["Verified operating expenses", '=SUMIFS(Ledger!H:H,Ledger!B:B,"Expense",Ledger!P:P,"Verified")', "Confirmed business expenses."],
+    ["Verified transaction fees", '=SUMIFS(Ledger!H:H,Ledger!B:B,"Transaction fee",Ledger!P:P,"Verified")+SUMIFS(Ledger!M:M,Ledger!P:P,"Verified")', "Confirmed fees, including fees recorded alongside transfers."],
+    ["Net profit from verified entries", "=B6-B8-B9", "Sales less cost of sold items, operating expenses and fees."],
+    ["Verified partner contributions", '=SUMIFS(Ledger!H:H,Ledger!B:B,"Capital contribution",Ledger!P:P,"Verified")', "Confirmed contributions entered in the Ledger."],
+    ["Notebook entries to review", '=COUNTIF(Ledger!P:P,"Review")', "Imported figures are visible in Ledger but do not affect stock or financial totals until checked."],
+    ["Opening capital noted · verify", 200000, "A handwritten note says KSh 200,000 received from May; related amounts and date are uncertain."],
+    ["Physical tally noted · breakdown unclear", 238135, "Notebook total says KSh 238,135; item/category breakdown is not legible."],
+    ["Transaction fee summary noted · verify", 1160, "Handwritten summary may overlap with individual fees and is not included in totals."]
   ];
   sheet.getRange(3, 1, rows.length, 3).setValues(rows);
   sheet.getRange("A1:C1").merge().setValue("MaCar Outfits · Private partner finances");
-  sheet.getRange("A2:C2").merge().setValue("Private ledger. Share this Google Sheet only with Caroline and May. Photo figures are provisional.");
-  sheet.getRange("B4:B13").setNumberFormat('"KSh" #,##0;[Red]-"KSh" #,##0');
+  sheet.getRange("A2:C2").merge().setValue("Private ledger. Review imported notebook entries before including them in confirmed financial totals.");
+  sheet.getRange("B4:B11").setNumberFormat('"KSh" #,##0;[Red]-"KSh" #,##0');
+  sheet.getRange("B12").setNumberFormat("0");
+  sheet.getRange("B13:B15").setNumberFormat('"KSh" #,##0;[Red]-"KSh" #,##0');
   sheet.setFrozenRows(3);
   sheet.setColumnWidth(1, 290);
   sheet.setColumnWidth(2, 160);
   sheet.setColumnWidth(3, 480);
-  sheet.getRange("A15:C15").merge().setValue("Use the Ledger for every sale, purchase, expense, transaction fee, and partner contribution. Use Inventory for items, starting quantities and prices.");
-  sheet.getRange("A15:C15").setWrap(true);
+  sheet.getRange("A17:C17").merge().setValue("New partner-interface entries are marked Verified. Imported notebook rows remain Review until Caroline and May confirm them together.");
+  sheet.getRange("A17:C17").setWrap(true);
 }
 
 function setupPhotoNotes_(sheet) {
   const rows = [
-    ["Figure / note", "Amount (KSh)", "Transcription and caution"],
-    ["Money received from May", 200000, "Photo 1 says “Received 200,000 from May”; a separate 4,200 and an unclear at-hand amount are also written. Confirm the true opening capital and date."],
-    ["Separate amount mentioned", 4200, "Photo 1 appears to mention KSh 4,200 in an M-Pesa account. Not added to any totals."],
-    ["Handwritten physical tally", 238135, "Photo 4 page 5 ends with “Total = 238,135 + (cost 1,160)”. The breakdown is unclear."],
-    ["Transaction costs total", 1160, "Photo 4 page 5. Check individual fees and arithmetic before adding them to the Ledger."],
-    ["M-Pesa balances written", "129,433; 127,337", "Different balances appear on different pages/dates. They are snapshots, not sales or profit."],
-    ["Purchases and transfers", "", "The notes list many transfers, withdrawals and transport costs, but recipients, purpose, and changing balances cannot all be reconciled confidently. Enter verified transactions individually."]
+    ["Notebook reference", "Figures included in Ledger", "Reading / reconciliation note"],
+    ["Opening note · Photo 1", "200,000; 4,200; 30,000; 204,200", "The arithmetic summary overlaps the separate amounts. The 30,000 at-hand figure is unclear. Review before recording opening balances."],
+    ["Transfers · Photo 1", "25,200 + fee 108; 7,200 + fee 76; 6,600 + fee 87; 11,000 + fee 167; 24,100 + fee 197", "Recipient/reference and some M-Pesa balances need checking; rows remain Review."],
+    ["Transfers / transport · Photo 2", "600 + fee 13; unclear taxi amount + fee 13; travel 280, 500, 310; travel 70, 100, 50", "Amounts and routes were entered as photographed where legible; confirm descriptions and dates."],
+    ["Transfers · Photo 4", "5,400 + fee 78; 4,200 + fee 57; 19,800 + fee 62; 7,200 + fee 87; 40,000 + fee 278; 9,000", "Several recipient names and two running-balance calculations are unclear."],
+    ["Physical tally · Photo 5", "238,135", "The item values are handwritten as a long sum, but do not reconcile clearly to the stated total or product categories. No stock quantities have been invented."],
+    ["Fees · Photo 5", "1,160 summary", "Possible overlap with individual transaction fees in the same notes. It is stored as a Review-only fee, excluded from financial totals."],
+    ["Review rows", "All imported notebook rows", "They appear in the ledger for the partners to reconcile but do not change stock, sales or profit until verified."]
   ];
   sheet.getRange(1, 1, rows.length, 3).setValues(rows);
   sheet.setColumnWidth(1, 235);
@@ -291,13 +349,13 @@ function setupGuide_(sheet, url) {
     ["Step", "Instructions"],
     ["Share privately", "Use Share to add Caroline and May by email as Editors. Keep the spreadsheet private."],
     ["Set password", "Use the MaCar Outfits menu → Set / change ledger password. Choose a unique password of at least 14 characters and share it with Caroline and May privately."],
-    ["Deploy ledger", "Deploy → New deployment → Web app. Execute as you (the sheet owner); set access to Anyone. Copy the web app URL into the website config.js as ledgerUrl."],
-    ["Enter records", "Use the private ledger link for sales, stock purchases, expenses, fees and partner contributions. Supplier and clothing category are captured on every transaction."],
+    ["Deploy ledger", "Deploy → New deployment → Web app. Execute as you (the sheet owner); set access to Anyone. Copy the web app URL into website config.js as ledgerUrl; it will then appear inside the public interface."],
+    ["Enter records", "The embedded partner ledger saves sales, stock purchases, expenses, fees and partner contributions directly into this Ledger tab. Supplier and clothing category are captured on every transaction."],
     ["Update stock", "In the ledger's Inventory tab add each item, SKU, category, starting quantity and selling price. Purchases and sales update stock automatically."],
     ["Publish public availability", "File → Share → Publish to web. Select only Inventory and CSV. Never publish the whole spreadsheet or Private Dashboard."],
     ["Connect the public catalogue", "Set inventoryCsvUrl in the website config.js to the published Inventory CSV URL. Set ledgerUrl to the Apps Script web app URL."],
     ["Spreadsheet URL", url],
-    ["Photo figures", "Notebook figures appear in Photo Notes and the Private Dashboard as unverified references only. They are not included in the calculated profit."]
+    ["Photo figures", "Readable notebook amounts are preloaded into Ledger with Entry Status = Review. They appear in the partner ledger but are excluded from stock and financial totals until checked."]
   ];
   sheet.getRange(1, 1, rows.length, 2).setValues(rows);
   sheet.setColumnWidth(1, 240);
@@ -316,7 +374,7 @@ function styleSheets_(sheets) {
       sheet.getRange("A1:C1").setFontSize(18).setBackground("#671e2b");
       sheet.getRange("A2:C2").setBackground("#f0dfdc").setFontColor("#671e2b").setWrap(true);
       sheet.getRange("A3:C3").setBackground("#ead8c5").setFontColor("#332b29");
-      sheet.getRange("A15:C15").setBackground("#f7f0e5").setFontColor("#671e2b");
+      sheet.getRange("A17:C17").setBackground("#f7f0e5").setFontColor("#671e2b");
     } else if (rows > 1) {
       sheet.getRange(2, 1, rows - 1, columns).setBackground("#fffcf6");
     }
@@ -347,6 +405,32 @@ function requireSession_(token) {
 
 function getOrCreateSheet_(spreadsheet, name, headers) {
   const sheet = spreadsheet.getSheetByName(name) || spreadsheet.insertSheet(name);
-  if (sheet.getLastRow() === 0) sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    return sheet;
+  }
+  const currentHeaders = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getDisplayValues()[0];
+  const legacyLedgerHeaders = [
+    "Date", "Type", "SKU", "Description", "Supplier", "Clothing Category",
+    "Quantity", "Amount (KSh)", "Cost of Goods Sold (KSh)", "Partner",
+    "Payment Method", "Reference", "Notes", "Recorded By"
+  ];
+  if (name === "Ledger" && currentHeaders.length === legacyLedgerHeaders.length &&
+      legacyLedgerHeaders.every((header, index) => currentHeaders[index] === header)) {
+    sheet.insertColumnBefore(13);
+    sheet.getRange(1, 13, 1, 5).setValues([["Fee (KSh)", "Notes", "Recorded By", "Entry Status", "Source"]]);
+    if (sheet.getLastRow() > 1) {
+      const existingRows = sheet.getLastRow() - 1;
+      sheet.getRange(2, 16, existingRows, 1).setValues(Array.from({ length: existingRows }, () => ["Review"]));
+      sheet.getRange(2, 17, existingRows, 1).setValues(Array.from({ length: existingRows }, () => ["Existing ledger — confirm"]));
+    }
+    return sheet;
+  }
+  const sharedLength = Math.min(currentHeaders.length, headers.length);
+  const compatible = headers.slice(0, sharedLength).every((header, index) => currentHeaders[index] === header);
+  if (!compatible) throw new Error(`The ${name} tab has unexpected column names. Back it up and check row 1 before setup.`);
+  if (currentHeaders.length < headers.length) {
+    sheet.getRange(1, currentHeaders.length + 1, 1, headers.length - currentHeaders.length).setValues([headers.slice(currentHeaders.length)]);
+  }
   return sheet;
 }

@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f0e5">
   <meta name="description" content="Discover the latest pieces from MaCar Outfits.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MaCar Outfits — Wear your story">
+  <meta property="og:description" content="Contemporary style, curated with care in Busia, Kenya. Browse available pieces and ask about delivery.">
+  <meta property="og:url" content="https://klynscripter.github.io/caroline-may-ledger/">
+  <meta property="og:image" content="https://klynscripter.github.io/caroline-may-ledger/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MaCar Outfits, contemporary fashion curated in Busia, Kenya">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MaCar Outfits — Wear your story">
+  <meta name="twitter:description" content="Contemporary style, curated with care in Busia, Kenya.">
+  <meta name="twitter:image" content="https://klynscripter.github.io/caroline-may-ledger/social-preview.png">
   <link rel="icon" href="data:,">
   <title>MaCar Outfits — Wear your story</title>
   <style>
@@ -35,10 +47,11 @@
     .nav-links a { color: #5e5551; text-decoration: none; font-size: 12px; }
     .nav-links a.partner-link { color: white; }
     .nav-links a:hover { color: var(--red); }
+    .hidden { display: none !important; }
     .partner-link, .button-red { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 4px; background: var(--red); color: white; text-decoration: none; padding: 11px 16px; font-size: 11px; font-weight: 650; letter-spacing: .15px; }
     .partner-link:hover, .button-red:hover { background: var(--red-dark); }
     .hero { position: relative; min-height: 520px; isolation: isolate; display: grid; align-items: center; overflow: hidden; background: #702130; }
-    .hero::before { content: ""; position: absolute; z-index: -2; inset: 0; opacity: .16; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76' viewBox='0 0 76 76'%3E%3Cpath d='M38 5 45 26 67 19 50 38 67 57 45 50 38 71 31 50 9 57 26 38 9 19 31 26Z' fill='none' stroke='%23f7f0e5' stroke-width='2'/%3E%3Ccircle cx='38' cy='38' r='5' fill='%23f7f0e5'/%3E%3C/svg%3E"); background-size: 76px 76px; }
+    .hero::before { content: ""; position: absolute; z-index: -2; inset: 0; background: radial-gradient(ellipse at 82% 52%, rgb(226 163 63 / 15%), transparent 36%), radial-gradient(ellipse at 15% 15%, rgb(255 255 255 / 5%), transparent 38%); }
     .hero-art { position: absolute; z-index: -1; right: 5%; bottom: 0; width: min(440px, 42vw); height: 96%; opacity: .94; }
     .hero-art svg { width: 100%; height: 100%; }
     .hero-content { width: min(1200px, calc(100% - 44px)); margin: 0 auto; padding: 70px 0; color: white; }
@@ -79,19 +92,29 @@
     .product-name { margin-top: 4px; font: 17px var(--serif); }
     .product-details { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; color: var(--muted); font-size: 10px; }
     .product-price { color: var(--ink); font-weight: 700; }
+    .order-link { display: inline-flex; margin-top: 12px; color: var(--red); font-size: 10px; font-weight: 700; text-decoration: none; }
+    .order-link:hover { text-decoration: underline; }
     .empty-state { grid-column: 1 / -1; padding: 50px 20px; border: 1px dashed #ddcfc0; text-align: center; background: #faf6ef; }
     .empty-state strong { display: block; font: 24px var(--serif); }
     .empty-state span { display: block; margin-top: 7px; color: var(--muted); font-size: 12px; }
     .story { display: grid; grid-template-columns: 1fr 1fr; min-height: 350px; background: var(--cream); }
-    .story-image { min-height: 300px; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #f6e8d1, transparent 53%), repeating-linear-gradient(45deg, #7d2838 0 18px, #742536 18px 36px, #6c2231 36px 54px); }
+    .story-image { min-height: 300px; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 35%, #f6e8d1, transparent 53%), linear-gradient(135deg, #7d2838, #612130); }
     .story-image svg { width: min(78%, 360px); height: 260px; filter: drop-shadow(0 18px 14px rgb(34 19 18 / 20%)); }
     .story-copy { display: flex; flex-direction: column; justify-content: center; padding: 48px clamp(25px, 6vw, 85px); }
     .story-copy h2 { max-width: 380px; font-size: 39px; }
     .story-copy p { max-width: 390px; color: #746760; font-size: 12px; line-height: 1.9; }
     .story-copy a { width: fit-content; margin-top: 10px; color: var(--red); font-size: 11px; font-weight: 700; text-decoration: none; }
-    footer { padding: 28px 20px; background: #382727; color: #e8dcd1; text-align: center; font-size: 10px; }
+    .ledger-section { padding-top: 56px; padding-bottom: 65px; }
+    .ledger-box { border: 1px solid var(--line); background: var(--cream); padding: 18px; }
+    .ledger-note { max-width: 720px; margin: 0 0 15px; color: var(--muted); font-size: 12px; }
+    .ledger-fallback { padding: 22px; background: var(--paper); border: 1px dashed #ddcfc0; }
+    .ledger-fallback p { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+    .ledger-frame { display: block; width: 100%; height: 980px; border: 1px solid var(--line); background: var(--paper); }
+    .ledger-frame[hidden] { display: none; }
+    footer { padding: 34px 20px; background: #382727; color: #e8dcd1; text-align: center; font-size: 10px; }
     footer strong { font: 19px var(--serif); }
     footer p { margin: 7px 0 0; color: #c9b9ad; }
+    footer a { color: #f1d8c6; }
     .toast { position: fixed; right: 18px; bottom: 18px; z-index: 8; max-width: min(370px, calc(100vw - 36px)); padding: 12px 15px; background: var(--red-dark); color: white; font-size: 11px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s; }
     .toast.show { opacity: 1; transform: translateY(0); }
     @media (max-width: 850px) {
@@ -125,6 +148,8 @@
       .story-image { min-height: 250px; }
       .story-copy { padding: 35px 22px 40px; }
       .story-copy h2 { font-size: 33px; }
+      .ledger-box { padding: 10px; }
+      .ledger-frame { height: 1100px; }
     }
     @media (max-width: 380px) {
       .nav-links a:nth-child(2) { display: none; }
@@ -143,7 +168,7 @@
       <div class="nav-links">
         <a href="#collection">Collection</a>
         <a href="#story">Our story</a>
-        <a class="partner-link" id="partnerLink" href="#partners">Partner ledger ↗</a>
+        <a class="partner-link" id="partnerLink" href="#partner-ledger">Partner ledger ↓</a>
       </div>
     </nav>
   </header>
@@ -158,24 +183,27 @@
         <div class="hero-note">A shared Busia business by Caroline & May.</div>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <svg viewBox="0 0 420 500" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="hero-textile" width="48" height="48" patternUnits="userSpaceOnUse">
-              <rect width="48" height="48" fill="#ead8b8"/>
-              <path d="M24 3 29 17 44 12 33 24 44 36 29 31 24 45 19 31 4 36 15 24 4 12 19 17Z" fill="none" stroke="#8d2938" stroke-width="2"/>
-              <circle cx="24" cy="24" r="3" fill="#b7803c"/>
-            </pattern>
-            <linearGradient id="hero-cloth" x1="0" x2="1" y1="0" y2="1">
-              <stop offset="0" stop-color="#a63b48"/><stop offset="1" stop-color="#641e30"/>
-            </linearGradient>
-          </defs>
-          <path d="M205 40c0-18 25-18 25-3 0 10-12 13-12 25" fill="none" stroke="#ead8b8" stroke-width="5" stroke-linecap="round"/>
-          <path d="M218 63 58 154M218 63l160 91" fill="none" stroke="#ead8b8" stroke-width="5" stroke-linecap="round"/>
-          <path d="M116 142 184 118l34 25 34-25 69 24-37 77-31-13 9 44H141l9-44-31 13-37-77Z" fill="url(#hero-cloth)" stroke="#f4e5cf" stroke-width="3"/>
-          <path d="m184 118 34 25-19 38-25-47m78-16-34 25 19 38 25-47" fill="#f3e7d4" stroke="#8d2938" stroke-width="3"/>
-          <path d="M146 245h145l72 224H75l71-224Z" fill="url(#hero-textile)" stroke="#f4e5cf" stroke-width="4"/>
-          <path d="M146 245h145M105 377h227M89 426h259" fill="none" stroke="#8d2938" stroke-width="5" opacity=".8"/>
-          <path d="M166 245 144 469m122-224 24 224" fill="none" stroke="#fff4e1" stroke-width="3" opacity=".7"/>
+        <svg viewBox="0 0 460 500" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="245" cy="472" rx="190" ry="17" fill="#30151c" opacity=".3"/>
+          <g stroke="#281923" stroke-linejoin="round" stroke-linecap="round">
+            <path d="m111 307-18 127 32 5 35-118m42-10 26 124 31-5-7-139" fill="#374c69" stroke-width="5"/>
+            <path d="m93 430-14 22q-5 12 11 13h46l-4-27Zm136-4 4 29h48q14-3 5-15l-19-20Z" fill="#f0e2d0" stroke-width="5"/>
+            <path d="m105 170-38 25-25 104q-3 12 10 15l23 5 27-66 4 67h104l4-69 27 68 27-11q11-5 6-16l-37-99-42-25" fill="#b14d57" stroke-width="6"/>
+            <path d="M126 160h65l13 22-29 37h-35l-28-38Z" fill="#eee2cf" stroke-width="5"/>
+            <path d="M132 167q-19-25-13-61 7-43 50-42 45 1 50 42 5 41-21 62l-8-38-47-4Z" fill="#21191b" stroke-width="5"/>
+            <ellipse cx="163" cy="114" rx="34" ry="42" fill="#6a3828" stroke-width="5"/>
+            <path d="M143 118q8-6 15 0m14 0q8-6 15 0" fill="none" stroke="#261817" stroke-width="4"/>
+            <path d="M155 140q9 7 18 0" fill="none" stroke="#321b19" stroke-width="3"/>
+            <path d="M287 304 280 422l27 5 26-107 8 106 29-1-2-133" fill="#344966" stroke-width="5"/>
+            <path d="m280 418-12 23q-4 12 10 14h41l-2-25Zm58 4 2 32h42q13-4 4-15l-20-18Z" fill="#f0e2d0" stroke-width="5"/>
+            <path d="m278 191-30 20-18 92q-2 12 10 15l21 5 21-62 7 48h88l7-49 20 61 24-9q10-4 6-15l-24-87-33-19" fill="#e1a33f" stroke-width="6"/>
+            <path d="M294 181h54l12 20-24 29h-31l-23-30Z" fill="#eee2cf" stroke-width="5"/>
+            <path d="M294 179q-13-20-8-47 6-35 42-35 37 0 42 35 4 28-14 49l-8-32-43-4Z" fill="#21191b" stroke-width="5"/>
+            <ellipse cx="328" cy="142" rx="29" ry="35" fill="#80503b" stroke-width="5"/>
+            <path d="M311 144q7-5 13 0m12 0q7-5 13 0" fill="none" stroke="#261817" stroke-width="3"/>
+            <path d="M322 163q7 6 14 0" fill="none" stroke="#321b19" stroke-width="3"/>
+          </g>
+          <path d="M125 245h77m93 24h66" stroke="#f4d8c2" stroke-width="4" opacity=".85"/>
         </svg>
       </div>
     </section>
@@ -201,14 +229,21 @@
     </section>
 
     <section class="story" id="story">
-      <div class="story-image" role="img" aria-label="Illustration of a colourful outfit made with patterned fabric">
+      <div class="story-image" role="img" aria-label="Illustration of a Black woman and child wearing contemporary outfits">
         <svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs><pattern id="story-print" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#e6cfa9"/><path d="M17 3 21 12 31 9 24 17 31 25 21 22 17 31 13 22 3 25 10 17 3 9 13 12Z" fill="none" stroke="#8d2938" stroke-width="1.5"/></pattern></defs>
-          <path d="M170 20c0-12 17-12 17-2 0 6-8 9-8 16" fill="none" stroke="#f5e5ce" stroke-width="4" stroke-linecap="round"/>
-          <path d="m179 34-99 54m99-54 101 54" fill="none" stroke="#f5e5ce" stroke-width="4" stroke-linecap="round"/>
-          <path d="m126 73 37-15 17 17 17-17 39 15-21 45 44 114H98l44-114-16-45Z" fill="url(#story-print)" stroke="#f9eddb" stroke-width="3"/>
-          <path d="m163 58 17 17-12 21-15-30m44-8-17 17 12 21 15-30" fill="#8d2938" stroke="#f9eddb" stroke-width="2"/>
-          <path d="M137 118h84M112 175h134" fill="none" stroke="#8d2938" stroke-width="3" opacity=".8"/>
+          <ellipse cx="180" cy="245" rx="145" ry="12" fill="#372027" opacity=".2"/>
+          <g stroke="#332028" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="m104 153-9 70 21 4 22-58m23-18 18 73 20-3-7-77" fill="#374c69"/>
+            <path d="m94 220-10 15q-3 8 8 9h30l-1-18Zm83 0 2 24h31q10-3 3-11l-14-14Z" fill="#f2e3d2"/>
+            <path d="m97 82-23 15-15 57q-2 9 8 11l15 3 16-39 4 43h65l3-43 17 39 17-7q8-3 4-12l-21-56-26-14" fill="#b14d57"/>
+            <path d="M111 75q-13-16-8-41 5-29 34-29 31 0 35 30 3 23-12 39l-7-27-36-3Z" fill="#21191b"/>
+            <ellipse cx="135" cy="51" rx="24" ry="29" fill="#6a3828"/>
+            <path d="m226 160-5 57 19 3 17-49 6 51h20l-1-64" fill="#344966"/>
+            <path d="m221 215-8 14q-3 8 7 9h28l-1-18Zm42 3 1 20h29q9-3 3-10l-14-12Z" fill="#f2e3d2"/>
+            <path d="m220 102-21 13-12 45q-2 8 7 10l14 3 13-31 4 34h54l3-34 13 31 16-6q7-3 4-11l-18-45-23-12" fill="#e1a33f"/>
+            <path d="M233 96q-10-13-7-33 4-24 29-24 26 0 29 25 2 19-10 32l-6-22-30-2Z" fill="#21191b"/>
+            <ellipse cx="254" cy="76" rx="20" ry="24" fill="#80503b"/>
+          </g>
         </svg>
       </div>
       <div class="story-copy">
@@ -218,9 +253,23 @@
         <a href="#collection">See what is available →</a>
       </div>
     </section>
+
+    <section class="section ledger-section" id="partner-ledger">
+      <div class="section-head">
+        <div><div class="eyebrow">Caroline & May · Private workspace</div><h2>Partner ledger</h2><p class="section-copy">A shared place to track clothing, sales and business finances.</p></div>
+      </div>
+      <div class="ledger-box">
+        <p class="ledger-note">This ledger is protected by its own password. Records entered after setup are saved to the shared Google Sheet; notebook figures are marked for review until you both confirm them.</p>
+        <div class="ledger-fallback" id="ledgerFallback">
+          <p>The Google Sheet is linked. The in-page password ledger will appear here after its one-time Apps Script setup and deployment.</p>
+          <a class="button-red" id="sheetLink" href="#" target="_blank" rel="noopener noreferrer">Open the shared Google Sheet ↗</a>
+        </div>
+        <iframe class="ledger-frame" id="ledgerFrame" title="MaCar Outfits password-protected partner ledger" loading="lazy" referrerpolicy="no-referrer" hidden></iframe>
+      </div>
+    </section>
   </main>
 
-  <footer><strong>MaCar Outfits</strong><p>Curated with care by Caroline Atieno & May Maloba</p></footer>
+  <footer id="contact"><strong>MaCar Outfits</strong><p>Caroline Atieno & May Maloba · Busia, Kenya</p><p><a id="phoneLink" href="tel:+254708865996">+254 708 865 996</a> · <a id="deliveryLink" href="#" target="_blank" rel="noopener noreferrer">Ask about orders & delivery on WhatsApp</a></p></footer>
   <div class="toast" id="toast" role="status"></div>
 
   <script>
@@ -288,9 +337,8 @@
           : value.includes("coat") ? garmentShapes.coat
           : garmentShapes.dress;
         const patternId = `textile-${value.replace(/[^a-z0-9]+/g, "-") || "piece"}`;
-        const textile = value.includes("jean") ? "#364b65" : value.includes("blouse") ? "#9a3444" : "#dfc89f";
-        const motif = value.includes("jean") ? "#e5d8c6" : "#8d2938";
-        return `<svg viewBox="0 0 360 390" role="img" aria-label="${escapeHtml(category)} garment illustration" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="${patternId}" width="38" height="38" patternUnits="userSpaceOnUse"><rect width="38" height="38" fill="${textile}"/><path d="M19 3 23 14 35 10 26 19 35 28 23 24 19 35 15 24 3 28 12 19 3 10 15 14Z" fill="none" stroke="${motif}" stroke-width="1.7"/><circle cx="19" cy="19" r="2" fill="#b47e3d"/></pattern><linearGradient id="cloth-bg-${patternId}" x2="1" y2="1"><stop stop-color="#f4ead9"/><stop offset="1" stop-color="#e7d7c5"/></linearGradient></defs><rect width="360" height="390" fill="url(#cloth-bg-${patternId})"/><circle cx="48" cy="52" r="25" fill="#8d2938" opacity=".09"/><circle cx="310" cy="330" r="46" fill="#b47e3d" opacity=".11"/><path d="${shape}" transform="translate(20 9)" fill="url(#${patternId})" stroke="#fff7eb" stroke-width="5" stroke-linejoin="round"/><path d="M157 83 180 104l23-21m-47 78h48" fill="none" stroke="#fff6e8" stroke-width="3" opacity=".88"/></svg>`;
+        const textile = value.includes("jean") ? "#364b65" : value.includes("blouse") ? "#9a3444" : value.includes("children") ? "#e1a33f" : "#744354";
+        return `<svg viewBox="0 0 360 390" role="img" aria-label="${escapeHtml(category)} garment illustration" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cloth-bg-${patternId}" x2="1" y2="1"><stop stop-color="#f4ead9"/><stop offset="1" stop-color="#e7d7c5"/></linearGradient><linearGradient id="cloth-${patternId}" x2="1" y2="1"><stop stop-color="#${textile.slice(1)}"/><stop offset="1" stop-color="#392b42"/></linearGradient></defs><rect width="360" height="390" fill="url(#cloth-bg-${patternId})"/><circle cx="48" cy="52" r="25" fill="#8d2938" opacity=".09"/><circle cx="310" cy="330" r="46" fill="#b47e3d" opacity=".11"/><path d="${shape}" transform="translate(20 9)" fill="url(#cloth-${patternId})" stroke="#fff7eb" stroke-width="5" stroke-linejoin="round"/><path d="M157 83 180 104l23-21m-47 78h48" fill="none" stroke="#fff6e8" stroke-width="3" opacity=".88"/></svg>`;
       }
       function renderProducts() {
         const filtered = selectedCategory === "All pieces" ? items : items.filter(item => item.category.toLowerCase() === selectedCategory.toLowerCase());
@@ -304,7 +352,8 @@
         $("products").innerHTML = filtered.map(item => {
           const details = [item.size && `Size ${escapeHtml(item.size)}`, item.colour && escapeHtml(item.colour)].filter(Boolean).join(" · ");
           const price = item.price ? `KSh ${Number(item.price).toLocaleString("en-KE")}` : "Ask for price";
-          return `<article class="product"><div class="product-image">${garmentArtwork(item.category)}<span class="stock-pill">${escapeHtml(item.quantity)} available</span></div><div class="product-info"><div class="product-category">${escapeHtml(item.category)}</div><div class="product-name">${escapeHtml(item.name)}</div><div class="product-details"><span>${details || "Selected with care"}</span><span class="product-price">${price}</span></div></div></article>`;
+          const orderMessage = encodeURIComponent(`Hi MaCar Outfits, I'm interested in ${item.name}${details ? ` (${details})` : ""}. Is it available, and what delivery options do you offer in Busia?`);
+          return `<article class="product"><div class="product-image">${garmentArtwork(item.category)}<span class="stock-pill">${escapeHtml(item.quantity)} available</span></div><div class="product-info"><div class="product-category">${escapeHtml(item.category)}</div><div class="product-name">${escapeHtml(item.name)}</div><div class="product-details"><span>${details || "Selected with care"}</span><span class="product-price">${price}</span></div><a class="order-link" href="https://wa.me/${String(config.businessPhone || "+254708865996").replace(/\D/g, "")}?text=${orderMessage}" target="_blank" rel="noopener noreferrer">Ask about delivery →</a></div></article>`;
         }).join("");
       }
       function setStatus(message, warning) {
@@ -344,20 +393,19 @@
           console.error("Could not load MaCar Outfits inventory.", error);
         }
       }
-      $("partnerLink").addEventListener("click", event => {
-        if (config.ledgerUrl) {
-          event.currentTarget.href = config.ledgerUrl;
-          event.currentTarget.target = "_blank";
-          event.currentTarget.rel = "noopener noreferrer";
-        } else {
-          event.preventDefault();
-          const toast = $("toast");
-          toast.textContent = "The private partner sheet link has not been added yet.";
-          toast.classList.add("show");
-          setTimeout(() => toast.classList.remove("show"), 2800);
-        }
-      });
+      function setupPartnerLinks() {
+        $("sheetLink").href = config.spreadsheetUrl || "#";
+        $("sheetLink").classList.toggle("hidden", !config.spreadsheetUrl);
+        $("ledgerFrame").hidden = !config.ledgerUrl;
+        $("ledgerFallback").classList.toggle("hidden", Boolean(config.ledgerUrl));
+        if (config.ledgerUrl) $("ledgerFrame").src = config.ledgerUrl;
+        const phone = String(config.businessPhone || "+254708865996").replace(/\D/g, "");
+        $("phoneLink").href = `tel:+${phone}`;
+        $("phoneLink").textContent = config.businessPhone || "+254 708 865 996";
+        $("deliveryLink").href = `https://wa.me/${phone}?text=${encodeURIComponent("Hi MaCar Outfits, I'd like to ask about clothing orders and delivery in Busia.")}`;
+      }
       renderFilters();
+      setupPartnerLinks();
       loadInventory();
     })();
   </script>
