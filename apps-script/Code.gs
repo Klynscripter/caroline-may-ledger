@@ -33,6 +33,7 @@ function onOpen() {
 function setupMaCarOutfits_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss) throw new Error("Open this script from the MaCar Outfits Google Sheet.");
+  PropertiesService.getScriptProperties().setProperty("MACAR_SPREADSHEET_ID", ss.getId());
 
   const inventory = getOrCreateSheet_(ss, "Inventory", MACAR.inventoryHeaders);
   const ledger = getOrCreateSheet_(ss, "Ledger", MACAR.ledgerHeaders);
@@ -95,7 +96,7 @@ function loginLedger(password) {
 
 function getLedgerData(token) {
   requireSession_(token);
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getWorkbook_();
   const ledger = ss.getSheetByName("Ledger");
   const inventory = ss.getSheetByName("Inventory");
   if (!ledger || !inventory) throw new Error("Workbook tabs are missing. Run setupMaCarOutfits first.");
@@ -162,7 +163,7 @@ function saveLedgerEntry(token, input) {
     throw new Error("Select a clothing category and enter an item SKU for each sale or purchase.");
   }
   if (input.category && !MACAR.categories.includes(input.category)) throw new Error("Choose a clothing category from the list.");
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getWorkbook_();
   const sheet = ss.getSheetByName("Ledger");
   if (!sheet) throw new Error("Ledger sheet is missing. Run setupMaCarOutfits first.");
   if (input.type === "Sale" || input.type === "Purchase") {
@@ -195,7 +196,7 @@ function saveInventoryItem(token, input) {
   const price = Number(input.price || 0);
   if (!sku || !name || !MACAR.categories.includes(category)) throw new Error("Enter an item, a unique SKU, and a clothing category.");
   if (!Number.isInteger(openingQty) || openingQty < 0 || !Number.isFinite(price) || price < 0) throw new Error("Opening quantity and selling price must be zero or more.");
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Inventory");
+  const sheet = getWorkbook_().getSheetByName("Inventory");
   if (!sheet) throw new Error("Inventory sheet is missing. Run setupMaCarOutfits first.");
   const last = sheet.getLastRow();
   if (last > 1) {
@@ -401,6 +402,14 @@ function requireSession_(token) {
       CacheService.getScriptCache().get("ledger-session-" + sha256_(token)) !== "ok") {
     throw new Error("Your ledger session has expired. Enter the password again.");
   }
+}
+
+function getWorkbook_() {
+  const id = PropertiesService.getScriptProperties().getProperty("MACAR_SPREADSHEET_ID");
+  if (id) return SpreadsheetApp.openById(id);
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  throw new Error("The shared workbook is not set up. Run MaCar Outfits → Set up / refresh workbook from the spreadsheet.");
 }
 
 function getOrCreateSheet_(spreadsheet, name, headers) {

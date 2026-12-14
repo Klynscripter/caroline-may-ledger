@@ -30,6 +30,8 @@ window.MACAR_CONFIG = Object.freeze({
 
 Only the published Inventory CSV is fetched by the public catalogue. The public site includes WhatsApp order/delivery links and a social sharing image. Keep supplier information in the private Ledger tab. The Google Sheet itself stays private; the embedded ledger checks its password before displaying financial records.
 
+The hero, story section, and social preview use the two fashion photos supplied by the business owner in `assets/`. Keep these assets with the site when publishing.
+
 ## Publish the website
 
 The repository is configured to deploy with GitHub Pages. In repository **Settings → Pages**, choose **GitHub Actions** as the build and deployment source, then run the `Deploy dashboard to GitHub Pages` workflow. The public catalogue is separate from the password-protected ledger.
