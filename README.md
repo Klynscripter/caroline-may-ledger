@@ -13,7 +13,7 @@ The Google Sheet itself cannot be changed from this repository. The owner must c
 5. Deploy the script as a web app with **Execute as: User accessing the web app** and **Who has access: Anyone with Google account**. Google Apps Script does not offer a per-address deployment setting for personal accounts; the private allow-list in the script blocks every account except the three entered above.
 6. Share the web app URL ending in `/exec` privately with the three authorized partners. Do not add it to the public site or share it publicly. Entries made in the private portal save to the Sheet in the background.
 
-The portal includes the verified sales/expense dashboard, inventory, transaction forms, and a separate notebook breakdown for initial capital and readable outflows. Unverified notebook rows do not affect verified totals. Ambiguous dates, overlapping opening amounts, transfer purposes, and the unclear stock tally are labelled for review rather than silently treated as confirmed.
+The portal includes the verified sales/expense dashboard, inventory, transaction forms, and a separate notebook breakdown for initial capital and readable outflows. Partners can choose a suggested category or type a new one in the private item/transaction forms. Unverified notebook rows do not affect verified totals. Ambiguous dates, overlapping opening amounts, transfer purposes, and the unclear stock tally are labelled for review rather than silently treated as confirmed.
 
 ## Public catalogue
 

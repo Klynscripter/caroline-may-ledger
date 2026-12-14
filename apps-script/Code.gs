@@ -66,10 +66,21 @@ function setPartnerAccounts_() {
     ui.ButtonSet.OK_CANCEL
   );
   if (response.getSelectedButton() !== ui.Button.OK) return;
-  const emails = response.getResponseText().split(",").map(value => value.trim().toLowerCase());
+  const emails = response.getResponseText()
+    .split(/[,\s;]+/)
+    .map(value => value.replace(/^<|>$/g, "").trim().toLowerCase())
+    .filter(Boolean);
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (emails.length !== 3 || new Set(emails).size !== 3 || emails.some(email => !validEmail.test(email))) {
-    ui.alert("Enter three different, valid Google account email addresses. No access settings were changed.");
+  if (emails.length !== 3) {
+    ui.alert(`I found ${emails.length} email addresses. Enter exactly three, separated by commas, semicolons, or spaces. No access settings were changed.`);
+    return;
+  }
+  if (new Set(emails).size !== 3) {
+    ui.alert("At least two entries are the same email address. Enter three different accounts. No access settings were changed.");
+    return;
+  }
+  if (emails.some(email => !validEmail.test(email))) {
+    ui.alert("At least one entry is not a valid email address. Check the spelling and try again. No access settings were changed.");
     return;
   }
   PropertiesService.getScriptProperties().setProperty("MACAR_ALLOWED_USERS", emails.join(","));
@@ -167,7 +178,11 @@ function getLedgerData(token) {
       purchased: Number(row[7]) || 0, sold: Number(row[8]) || 0,
       available: Number(row[9]) || 0
     }));
-  return { entries: entries.slice(0, 100), totals: totals, products: products, notebookFigures: notebookFigures };
+  const categories = Array.from(new Set(MACAR.categories.concat(
+    products.map(item => item.category),
+    entries.map(item => item.category)
+  ).map(value => String(value || "").trim()).filter(Boolean)));
+  return { entries: entries.slice(0, 100), totals: totals, products: products, categories: categories, notebookFigures: notebookFigures };
 }
 
 function saveLedgerEntry(token, input) {
@@ -189,7 +204,8 @@ function saveLedgerEntry(token, input) {
   if ((input.type === "Sale" || input.type === "Purchase") && (!input.sku || !input.category)) {
     throw new Error("Select a clothing category and enter an item SKU for each sale or purchase.");
   }
-  if (input.category && !MACAR.categories.includes(input.category)) throw new Error("Choose a clothing category from the list.");
+  const category = String(input.category || "").trim();
+  if (category.length > 60 || /[\r\n]/.test(category)) throw new Error("Enter a category name of 60 characters or fewer.");
   const ss = getWorkbook_();
   const sheet = ss.getSheetByName("Ledger");
   if (!sheet) throw new Error("Ledger sheet is missing. Run setupMaCarOutfits first.");
@@ -205,7 +221,7 @@ function saveLedgerEntry(token, input) {
   }
   sheet.appendRow([
     date, input.type, String(input.sku || "").trim(), String(input.description || "").trim(),
-    String(input.supplier || "").trim(), String(input.category || ""),
+    String(input.supplier || "").trim(), category,
     quantity, amount, cost, String(input.partner || ""), String(input.payment || ""),
     String(input.reference || "").trim(), fee, String(input.notes || "").trim(),
     String(input.recordedBy || ""), "Verified", "Partner interface"
@@ -218,10 +234,12 @@ function saveInventoryItem(token, input) {
   if (!input) throw new Error("Enter item details.");
   const sku = String(input.sku || "").trim();
   const name = String(input.item || "").trim();
-  const category = String(input.category || "");
+  const category = String(input.category || "").trim();
   const openingQty = Number(input.openingQty || 0);
   const price = Number(input.price || 0);
-  if (!sku || !name || !MACAR.categories.includes(category)) throw new Error("Enter an item, a unique SKU, and a clothing category.");
+  if (!sku || !name || !category || category.length > 60 || /[\r\n]/.test(category)) {
+    throw new Error("Enter an item, a unique SKU, and a category name of 60 characters or fewer.");
+  }
   if (!Number.isInteger(openingQty) || openingQty < 0 || !Number.isFinite(price) || price < 0) throw new Error("Opening quantity and selling price must be zero or more.");
   const sheet = getWorkbook_().getSheetByName("Inventory");
   if (!sheet) throw new Error("Inventory sheet is missing. Run setupMaCarOutfits first.");
@@ -256,7 +274,7 @@ function setupInventory_(sheet) {
   }
   sheet.getRange(2, 8, formulaRows.length, 4).setFormulas(formulaRows);
   sheet.getRange(2, 3, 500, 1).setDataValidation(
-    SpreadsheetApp.newDataValidation().requireValueInList(MACAR.categories, true).setAllowInvalid(false).build()
+    SpreadsheetApp.newDataValidation().requireValueInList(MACAR.categories, true).setAllowInvalid(true).build()
   );
   sheet.getRange(2, 6, 500, 1).setNumberFormat("0");
   sheet.getRange(2, 7, 500, 1).setNumberFormat('"KSh" #,##0');
@@ -270,7 +288,7 @@ function setupLedger_(sheet) {
     SpreadsheetApp.newDataValidation().requireValueInList(MACAR.types, true).setAllowInvalid(false).build()
   );
   sheet.getRange(2, 6, 1000, 1).setDataValidation(
-    SpreadsheetApp.newDataValidation().requireValueInList(MACAR.categories, true).setAllowInvalid(false).build()
+    SpreadsheetApp.newDataValidation().requireValueInList(MACAR.categories, true).setAllowInvalid(true).build()
   );
   sheet.getRange(2, 1, 1000, 1).setNumberFormat("dd mmm yyyy");
   sheet.getRange(2, 7, 1000, 1).setNumberFormat("0");

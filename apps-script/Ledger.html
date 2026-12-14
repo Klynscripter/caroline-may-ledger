@@ -98,7 +98,7 @@
         <div class="field"><label for="txType">Type</label><select id="txType" required><option>Sale</option><option>Purchase</option><option>Expense</option><option>Transaction fee</option><option>Capital contribution</option></select></div>
         <div class="field"><label for="txDate">Date</label><input id="txDate" type="date" required></div>
         <div class="field"><label for="txSku">SKU (sales / purchases)</label><input id="txSku" maxlength="40" placeholder="e.g. DRE-001"></div>
-        <div class="field"><label for="txCategory">Clothing category</label><select id="txCategory"></select></div>
+        <div class="field"><label for="txCategory">Clothing category</label><input id="txCategory" list="clothingCategories" maxlength="60" placeholder="Choose or type a category"></div>
         <div class="field wide"><label for="txDescription">Description</label><input id="txDescription" maxlength="120" required placeholder="e.g. Floral dress, customer sale"></div>
         <div class="field"><label for="txSupplier">Supplier</label><input id="txSupplier" maxlength="100" placeholder="Supplier name"></div>
         <div class="field"><label for="txQuantity">Quantity</label><input id="txQuantity" type="number" min="0" step="1" value="0"></div>
@@ -121,7 +121,7 @@
       <div class="form-grid">
         <div class="field"><label for="itemSku">SKU</label><input id="itemSku" required maxlength="40" placeholder="e.g. DRE-001"></div>
         <div class="field"><label for="itemName">Item name</label><input id="itemName" required maxlength="100"></div>
-        <div class="field"><label for="itemCategory">Category</label><select id="itemCategory" required></select></div>
+        <div class="field"><label for="itemCategory">Category</label><input id="itemCategory" list="clothingCategories" maxlength="60" placeholder="Choose or type a category" required></div>
         <div class="field"><label for="itemSize">Size</label><input id="itemSize" maxlength="30"></div>
         <div class="field"><label for="itemColour">Colour</label><input id="itemColour" maxlength="40"></div>
         <div class="field"><label for="itemQty">Opening quantity</label><input id="itemQty" type="number" min="0" step="1" value="0" required></div>
@@ -131,6 +131,7 @@
     </form>
   </div>
   <div id="toast" class="toast hidden" role="status"></div>
+  <datalist id="clothingCategories"></datalist>
 
   <script>
     const categories = ["Hats", "Dresses", "Blouses", "Jeans", "Mummy jeans", "Children's clothing", "Children's dresses", "Skirts", "Other"];
@@ -145,10 +146,9 @@
       $("toast").classList.remove("hidden");
       setTimeout(() => $("toast").classList.add("hidden"), 2600);
     }
-    function populateCategories() {
-      ["txCategory", "itemCategory"].forEach(id => {
-        $(id).innerHTML = `<option value="">Choose category</option>` + categories.map(value => `<option>${escapeHtml(value)}</option>`).join("");
-      });
+    function populateCategories(values = []) {
+      const options = [...new Set([...categories, ...values].map(value => String(value || "").trim()).filter(Boolean))];
+      $("clothingCategories").innerHTML = options.map(value => `<option value="${escapeHtml(value)}"></option>`).join("");
     }
     function callServer(name, ...args) {
       return new Promise((resolve, reject) => {
@@ -158,6 +158,7 @@
     async function refresh() {
       try {
         const data = await callServer("getLedgerData", sessionToken);
+        populateCategories(data.categories);
         $("salesTotal").textContent = money(data.totals.sales);
         $("purchasesTotal").textContent = money(data.totals.purchases);
         $("expensesTotal").textContent = money(data.totals.expenses);
