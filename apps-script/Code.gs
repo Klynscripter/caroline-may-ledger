@@ -99,13 +99,11 @@ function doGet() {
       "<!doctype html><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><p>This private ledger is available only to its two authorized Google accounts. Sign in with an approved account and reload.</p>"
     )
       .setTitle("MaCar Outfits · Access restricted")
-      .addMetaTag("robots", "noindex,nofollow")
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
   return HtmlService.createHtmlOutputFromFile("Ledger")
     .setTitle("MaCar Outfits · Partner ledger")
     .addMetaTag("viewport", "width=device-width, initial-scale=1")
-    .addMetaTag("robots", "noindex,nofollow")
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
